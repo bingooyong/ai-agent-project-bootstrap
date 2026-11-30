@@ -93,9 +93,12 @@
       ],
       "evidence": [
         "docs/05-testing/evidence/2026-11-21-wp06-integration-01/results.json",
-        "docs/05-testing/evidence/2026-11-21-codex-native-02/results.json"
+        "docs/05-testing/evidence/2026-11-21-codex-native-02/results.json",
+        "docs/05-testing/evidence/2026-11-30-compact-codex-01/results.json",
+        "docs/05-testing/evidence/2026-11-30-compact-codex-01/empty-project-size.json",
+        "docs/05-testing/evidence/2026-11-30-compact-codex-native-01/results.json"
       ],
-      "delivery_note": "Codex 根和模块指令在 macOS arm64 原生加载通过；自定义预算和其他平台仍未实测。"
+      "delivery_note": "Codex 模板 1.1.0 保留受管约束，逐条来源存入锁文件，根目录附可编辑实战区。已实测空工程大小及 macOS arm64 原生层级加载。其他平台与自定义预算仍开放。"
     },
     {
       "id": "WP-05",

@@ -25,6 +25,13 @@ import (
 
 const begin = "<!-- ombp:begin id=project-core schema=1 -->"
 const end = "<!-- ombp:end id=project-core -->"
+const projectNotes = `
+## 项目实战（手工维护）
+
+- 记录已验证的构建、测试和 Lint 命令，注明工作目录和声明来源。
+- 记录本项目常见问题的触发条件和已验证的解决办法。
+- 为需要专用 Skill 的任务写明触发条件、已安装的 Skill 名称和约定的产物目录。
+`
 const DefaultConfigPath = ".ombp/project.yaml"
 const profilePath = ".ombp/profile.json"
 const lockPath = ".ombp/lock.yaml"
@@ -50,10 +57,25 @@ type Output struct {
 	BlockSHA256 string `json:"block_sha256" yaml:"block_sha256"`
 }
 type RuleLock struct {
-	ID      string `json:"id" yaml:"id"`
-	Version string `json:"version" yaml:"version"`
-	SHA256  string `json:"sha256" yaml:"sha256"`
+	ID            string `json:"id" yaml:"id"`
+	Version       string `json:"version" yaml:"version"`
+	SHA256        string `json:"sha256" yaml:"sha256"`
+	SourcePackage string `json:"source_package,omitempty" yaml:"source_package,omitempty"`
+	SourcePath    string `json:"source_path,omitempty" yaml:"source_path,omitempty"`
 }
+
+// LockedRules records canonical rule hashes and the locations chosen by resolution.
+func LockedRules(resolved rules.Resolution) []RuleLock {
+	inventory := make([]RuleLock, 0, len(resolved.Rules))
+	for _, rule := range resolved.Rules {
+		inventory = append(inventory, RuleLock{
+			ID: rule.ID, Version: rule.Version, SHA256: rule.SHA256,
+			SourcePackage: rule.Source.Package, SourcePath: rule.Source.Path,
+		})
+	}
+	return inventory
+}
+
 type OverrideLock struct {
 	RuleID string            `json:"rule_id" yaml:"rule_id"`
 	Before rules.RuleVersion `json:"before" yaml:"before"`
@@ -322,11 +344,7 @@ func BuildWithConfig(ctx context.Context, root, version, selection string) (Plan
 	outputs := map[string]Output{}
 	sourceMatchesLock := lockBytes != nil && old.ProfileFingerprint == ProfileFingerprint(p, old.Outputs) && old.ResolutionFingerprint == resolved.Fingerprint
 	if sourceMatchesLock {
-		expected := []RuleLock{}
-		for _, rule := range resolved.Rules {
-			expected = append(expected, RuleLock{rule.ID, rule.Version, rule.SHA256})
-		}
-		if canonical(expected) != canonical(old.Rules) || canonical(LockedOverrides(resolved)) != canonical(old.Overrides) {
+		if canonical(LockedRules(resolved)) != canonical(old.Rules) || canonical(LockedOverrides(resolved)) != canonical(old.Overrides) {
 			return Plan{}, errors.New("locked rule inventory does not match deterministic resolution")
 		}
 	}
@@ -359,6 +377,8 @@ func BuildWithConfig(ctx context.Context, root, version, selection string) (Plan
 				return Plan{}, errors.New("managed content differs from deterministic rule compilation")
 			}
 			content = string(b[:a]) + newBlock + string(b[z:])
+		} else if f.Path == "AGENTS.md" && lockBytes == nil {
+			content += projectNotes
 		}
 		outputs[f.Path] = Output{safeio.Digest([]byte(content)), safeio.Digest([]byte(newBlock))}
 		plan.add(f.Path, b, []byte(content))
@@ -429,13 +449,10 @@ func BuildWithConfig(ctx context.Context, root, version, selection string) (Plan
 	if configBytes == nil {
 		plan.add(DefaultConfigPath, nil, encode(c))
 	}
-	lock := Lock{SchemaVersion: "1.0", ToolVersion: version, AdapterVersion: renderer.AdapterVersion, TemplateVersion: renderer.TemplateVersion, ConfigFingerprint: canonical(c), AdapterFingerprint: canonical(adapters.Codex()), TemplateFingerprint: renderer.TemplateFingerprint(), ProfileFingerprint: fingerprint, ProfileSHA256: safeio.Digest(newProfile), ResolutionFingerprint: resolved.Fingerprint, Rules: []RuleLock{}, Outputs: outputs}
+	lock := Lock{SchemaVersion: "1.0", ToolVersion: version, AdapterVersion: renderer.AdapterVersion, TemplateVersion: renderer.TemplateVersion, ConfigFingerprint: canonical(c), AdapterFingerprint: canonical(adapters.Codex()), TemplateFingerprint: renderer.TemplateFingerprint(), ProfileFingerprint: fingerprint, ProfileSHA256: safeio.Digest(newProfile), ResolutionFingerprint: resolved.Fingerprint, Rules: LockedRules(resolved), Outputs: outputs}
 	lock.Overrides = LockedOverrides(resolved)
 	if selection != DefaultConfigPath {
 		lock.ConfigPath = selection
-	}
-	for _, rule := range resolved.Rules {
-		lock.Rules = append(lock.Rules, RuleLock{rule.ID, rule.Version, rule.SHA256})
 	}
 	plan.add(lockPath, lockBytes, encode(lock))
 	sort.SliceStable(plan.Changes, func(i, j int) bool {

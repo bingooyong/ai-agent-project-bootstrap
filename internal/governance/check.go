@@ -193,12 +193,8 @@ func CheckWithConfig(ctx context.Context, root, version, selection string) (repo
 	if lock.ResolutionFingerprint != resolved.Fingerprint {
 		add("RULESET_DRIFT", "High", ".ombp/lock.yaml", "rules", "Selected rules or their source content differ from the lock", "Existing instructions may be obsolete", "Review rule versions and plan an explicit update", true)
 	}
-	expectedInventory := []updater.RuleLock{}
-	for _, rule := range resolved.Rules {
-		expectedInventory = append(expectedInventory, updater.RuleLock{ID: rule.ID, Version: rule.Version, SHA256: rule.SHA256})
-	}
-	if digest(lock.Rules) != digest(expectedInventory) {
-		add("RULE_INVENTORY_MISMATCH", "High", ".ombp/lock.yaml", "rules", "Locked rule identities, versions or hashes do not match resolution", "Required engineering rules may be missing", "Review the actual deterministic rule set and lock provenance", true)
+	if digest(lock.Rules) != digest(updater.LockedRules(resolved)) {
+		add("RULE_INVENTORY_MISMATCH", "High", ".ombp/lock.yaml", "rules", "Locked rule identities, versions, hashes or sources differ from resolution", "Required engineering rules may be missing", "Review the actual deterministic rule set and lock provenance", true)
 	}
 	if digest(lock.Overrides) != digest(updater.LockedOverrides(resolved)) {
 		add("RULE_OVERRIDE_INVENTORY_MISMATCH", "High", ".ombp/lock.yaml", "overrides", "Locked override lineage does not match the resolved records", "The source of a replacement rule cannot be confirmed", "Review the current override records and locked rule versions", true)

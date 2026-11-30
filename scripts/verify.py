@@ -128,7 +128,10 @@ try:
         assert any(f["code"] == "DOCUMENT_REFERENCE_MISSING" and f["location"]["path"] == "AGENTS.md"
                    and f["location"]["line"] > 0
                    for f in broken["findings"])
-        agents.write_text(agents.read_text().replace("Engineering instructions", "User modified instructions"))
+        marker = "<!-- ombp:begin id=project-core schema=1 -->\n"
+        body = agents.read_text()
+        assert body.count(marker) == 1
+        agents.write_text(body.replace(marker, marker + "User modified instructions\n", 1))
         cli("check-protect-manual", "check", "--ci", "--config", configuration.name, expected=4)
         cli("init-protect-manual", "init", "--dry-run", "--config", configuration.name, expected=4)
         with subprocess.Popen([sys.executable, "-c", "pass"], cwd=temp, env=env) as owner:

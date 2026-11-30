@@ -106,6 +106,12 @@
           "sha256": {
             "type": "string"
           },
+          "source_package": {
+            "type": "string"
+          },
+          "source_path": {
+            "type": "string"
+          },
           "version": {
             "type": "string"
           }

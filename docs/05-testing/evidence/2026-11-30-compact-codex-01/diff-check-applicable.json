@@ -1,0 +1,16 @@
+{
+  "name": "diff-check-applicable",
+  "command": [
+    "git",
+    "apply",
+    "--check",
+    "/var/folders/sh/9mz02c2x52gcpgcyy3rrt6440000gn/T/ombp-e2e-htu5jowo/preview.patch"
+  ],
+  "cwd": "/var/folders/sh/9mz02c2x52gcpgcyy3rrt6440000gn/T/ombp-e2e-htu5jowo/project",
+  "started_at": "2026-11-30T10:38:29.149446+00:00",
+  "exit_code": 0,
+  "expected_exit_code": 0,
+  "stdout": "",
+  "stderr": "",
+  "status": "PASS"
+}

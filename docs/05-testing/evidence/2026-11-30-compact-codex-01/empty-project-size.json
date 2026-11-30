@@ -1,0 +1,22 @@
+{
+  "scope": "Complete empty-project AGENTS.md, including manual starter. Token counts compare documents only.",
+  "tokenizer": "tiktoken 0.12.0 o200k_base",
+  "template_before": "1.0.0",
+  "before": {
+    "sha256": "8ab9d4b1b8c32071f3014fc5ff7ce557f12c69a08d9e88ac83a53ff6560085c5",
+    "bytes": 12438,
+    "lines": 166,
+    "tokens": 3303
+  },
+  "template_after": "1.1.0",
+  "after": {
+    "sha256": "894b8e191936f5ed3b90a35ccb58c1faf6f987f2f7e649df2ed3e0425052c332",
+    "bytes": 5420,
+    "lines": 58,
+    "tokens": 1403
+  },
+  "verified_rule_bodies": 15,
+  "preview_matches_apply": true,
+  "replay_changes": 0,
+  "old_template_check_exit": 4
+}

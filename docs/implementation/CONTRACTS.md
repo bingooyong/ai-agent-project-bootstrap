@@ -51,3 +51,9 @@ JavaScript command evidence lists the script declaration first, then any explici
 `rules.LoadProject` returns local rules, explicit override records and raw digests from the bytes it parsed. `rules.ResolveWithOverrides` permits one same-scope, same-applicability replacement per overridable P2/P3 ID, bound to exact rule versions and digests. Plans bind all source bytes; the lock and saved validation report retain applied lineage without the free-form notes. Changes to locked versions still require a distinct upgrade protocol.
 
 When the journal is absent, recovery may review an orphaned mutex only for an identified dead owner. `--mutex-sha` binds the separate review to the canonical project root and mutex contents. Apply rechecks absence, owner, and both digests, and removes only the mutex. It shares the cooperative compare-and-remove boundary of journal recovery.
+
+## Codex instruction template 1.1.0
+
+Display P0 authorization before the P1 Git rule and order the remaining baseline by workflow and change type. Emit each selected body and retain non-universal applicability, including exact module identities. The root carries the resolution fingerprint and refers to `.ombp/lock.yaml` for rule audit data. Each new `rules[]` lock entry includes ID, version, SHA-256, source package and source path. The existing template-version and fingerprint checks guard older projects.
+
+On first root file creation, append an editable section for verified commands, project pitfalls and Skill routes. The managed digest covers the marked region. The full-file digest and Codex instruction budget include the manual section.

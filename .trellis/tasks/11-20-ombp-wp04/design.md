@@ -8,4 +8,4 @@
 
 ## 冻结接口
 
-renderer.File{Path, Content string}; Render(model.Profile,rules.Resolution)([]File,error)。按实际Module.Path聚合，不创建虚假目录，根与目录文件稳定排序；先命令，再规则/证据导航。20份规则源非复制模板；特殊作用域在指令中明确。不支持的能力/累计超过32KiB阻断，已有AGENTS.override由高层阻断。
+renderer.File{Path, Content string}; Render(model.Profile,rules.Resolution)([]File,error)。按实际Module.Path聚合，不创建虚假目录，根与目录文件稳定排序；先列安全与 Git 授权，再按工程命令、工作步骤和变更场景导航。20份规则源非复制模板；特殊作用域在指令中明确。不支持的能力/累计超过32KiB阻断，已有AGENTS.override由高层阻断。

@@ -24,6 +24,12 @@ Go module 为 `github.com/bingooyong/oh-my-blueprint`，最低版本设计为 Go
 
 目前提供离线扫描、规则解析/渲染、初始化计划、受保护应用、静态 Check 和显式恢复切片。完整 MVP、Update/Audit、多 Agent、Skills、AI 和企业治理按 [Trellis 实施 DAG](docs/implementation/task-dag.json)继续推进。命令帮助只展示真实可用入口，未实现功能不提供成功占位。
 
+## 新工程会生成什么
+
+[空工程的完整 AGENTS.md](docs/examples/empty-project/AGENTS.md) 由 Codex 模板 1.1.0 实际生成。P0 安全与生产授权、P1 Git 授权位于开头，逐条规则的版本、来源和摘要保存在 `.ombp/lock.yaml`。空工程会提示从配置核实命令。
+
+根文件末尾的“项目实战”由项目维护者编辑。例如，团队已安装 `$html-canvas-report` 且已约定产物目录时，可以写入“需要可视化回归报告时，调用 `$html-canvas-report`，保存至 `docs/qa/reports/`”。只记录适用于本工程的约定。手工区首次创建后可修改或删除。对仍锁定旧模板的工程，本版会报告生成器版本漂移。
+
 ## 初始化其他工程
 
 ```sh

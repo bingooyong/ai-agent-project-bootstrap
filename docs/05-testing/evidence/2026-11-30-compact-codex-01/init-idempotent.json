@@ -1,0 +1,18 @@
+{
+  "name": "init-idempotent",
+  "command": [
+    "/var/folders/sh/9mz02c2x52gcpgcyy3rrt6440000gn/T/ombp-e2e-htu5jowo/ombp",
+    "init",
+    "/var/folders/sh/9mz02c2x52gcpgcyy3rrt6440000gn/T/ombp-e2e-htu5jowo/project",
+    "--dry-run",
+    "--format",
+    "json"
+  ],
+  "cwd": "/Users/bingooyong/Code/01Code/github.com/bingooyong/ai-agent-project-bootstrap",
+  "started_at": "2026-11-30T10:38:29.375787+00:00",
+  "exit_code": 0,
+  "expected_exit_code": 0,
+  "stdout": "{\n  \"schema_version\": \"1.0\",\n  \"command\": \"ombp init\",\n  \"mode\": \"static\",\n  \"operation_status\": \"complete\",\n  \"result\": \"clean\",\n  \"exit_code\": 0,\n  \"tool_version\": \"0.1.0-dev\",\n  \"command_execution\": \"NOT_RUN\",\n  \"data\": {\n    \"schema_version\": \"1.0\",\n    \"tool_version\": \"0.1.0-dev\",\n    \"root\": \"/private/var/folders/sh/9mz02c2x52gcpgcyy3rrt6440000gn/T/ombp-e2e-htu5jowo/project\",\n    \"inputs\": {\n      \".ombp/lock.yaml\": \"80e61ff49ce50b7d2c3fb160330d5adfb768e217e1fe7d643c0f78535de33d3b\",\n      \".ombp/profile.json\": \"6dc5606034ca78c958d7250b7ac37158dff97021eddb5b1791fcd0c0257aeed6\",\n      \".ombp/project.yaml\": \"8865150160a149bd10b758b9b291e3a8523627f0bac6900510142fd6ac6a12f4\",\n      \"AGENTS.md\": \"f0a91e9773fadeb7364d17b32306b43292e0ab67619c9bfa84665427a3cc10df\",\n      \"AGENTS.override.md\": \"\",\n      \"go.mod\": \"7d988098943b7422794825300590e48279d30f293faeef20307388d4b8e0ab6d\"\n    },\n    \"changes\": [],\n    \"fingerprint\": \"b21fc1788ea0923bf9c3af7bd0802e27be2efb53620c38eea16bc81b5f276c2c\"\n  },\n  \"findings\": []\n}\n",
+  "stderr": "",
+  "status": "PASS"
+}

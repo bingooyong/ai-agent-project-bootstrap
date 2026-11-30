@@ -311,3 +311,60 @@ func applyFixture(t *testing.T, root string) {
 		t.Fatal(err)
 	}
 }
+
+func TestCheckAndPlanRejectForgedRuleSource(t *testing.T) {
+	project := initialize(t)
+	lockPath := filepath.Join(project, ".ombp", "lock.yaml")
+	content, err := os.ReadFile(lockPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var lock updater.Lock
+	if err := json.Unmarshal(content, &lock); err != nil {
+		t.Fatal(err)
+	}
+	lock.Rules[0].SourcePath = "builtin/unrelated.md"
+	content, err = json.Marshal(lock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(lockPath, content, 0600); err != nil {
+		t.Fatal(err)
+	}
+	result, err := Check(t.Context(), project, version)
+	if err != nil || result.ExitCode != 4 || !has(result, "RULE_INVENTORY_MISMATCH") {
+		t.Fatalf("forged rule source accepted: %v %+v", err, result)
+	}
+	if _, err := updater.Build(t.Context(), project, version); err == nil {
+		t.Fatal("plan accepted forged rule source")
+	}
+}
+
+func TestOlderLockWithNoRuleSourcesStillReportsGeneratorDrift(t *testing.T) {
+	project := initialize(t)
+	lockPath := filepath.Join(project, ".ombp", "lock.yaml")
+	content, err := os.ReadFile(lockPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var lock updater.Lock
+	if err := json.Unmarshal(content, &lock); err != nil {
+		t.Fatal(err)
+	}
+	lock.TemplateVersion = "legacy"
+	for i := range lock.Rules {
+		lock.Rules[i].SourcePackage = ""
+		lock.Rules[i].SourcePath = ""
+	}
+	content, err = json.Marshal(lock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(lockPath, content, 0600); err != nil {
+		t.Fatal(err)
+	}
+	result, err := Check(t.Context(), project, version)
+	if err != nil || result.ExitCode != 4 || !has(result, "GENERATOR_VERSION_DRIFT") {
+		t.Fatalf("expected readable legacy lock and explicit generator drift: %v %+v", err, result)
+	}
+}

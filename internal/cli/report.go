@@ -205,17 +205,13 @@ func saveReport(root *safeio.Root, name, format string, r Report) error {
 			Paths         []string `json:"paths"`
 		}{data.JournalSHA256, data.MutexSHA256, data.State, paths}
 	case rules.Resolution:
-		inventory := make([]updater.RuleLock, 0, len(data.Rules))
-		for _, rule := range data.Rules {
-			inventory = append(inventory, updater.RuleLock{ID: rule.ID, Version: rule.Version, SHA256: rule.SHA256})
-		}
 		r.Data = struct {
 			Rules            []updater.RuleLock     `json:"rules"`
 			Fingerprint      string                 `json:"fingerprint"`
 			Warnings         []string               `json:"warnings"`
 			SelectionReasons map[string][]string    `json:"selection_reasons"`
 			Overrides        []updater.OverrideLock `json:"overrides,omitempty"`
-		}{inventory, data.Fingerprint, data.Warnings, data.SelectionReasons, updater.LockedOverrides(data)}
+		}{updater.LockedRules(data), data.Fingerprint, data.Warnings, data.SelectionReasons, updater.LockedOverrides(data)}
 	}
 	var buf bytes.Buffer
 	if err := writeReport(&buf, format, r); err != nil {

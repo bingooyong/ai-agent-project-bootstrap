@@ -77,6 +77,24 @@ func TestExplicitOverridePlanBindsSourceAndRecordsLineage(t *testing.T) {
 	if text := read(t, root, "AGENTS.md"); !strings.Contains(text, "Replacement fixture") || strings.Contains(text, "Base fixture") {
 		t.Fatal("resolved output did not select only the replacement")
 	}
+	reader, err := safeio.Open(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reader.Close()
+	lock, _, err := LoadLock(reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, entry := range lock.Rules {
+		if entry.ID == after.ID {
+			found = entry.SourcePackage == after.Source.Package && entry.SourcePath == directory+"replacement.md"
+		}
+	}
+	if !found {
+		t.Fatal("lock does not point to the selected replacement source")
+	}
 	lockText := read(t, root, lockPath)
 	if !strings.Contains(lockText, recordFile) || !strings.Contains(lockText, before.SHA256) || strings.Contains(lockText, record.Reason) {
 		t.Fatal("lock is missing lineage or copied unrestricted commentary")

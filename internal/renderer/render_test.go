@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -13,7 +14,7 @@ import (
 )
 
 func profile() model.Profile {
-	return model.Profile{SchemaVersion: "1.0", Coverage: model.Coverage{Status: "complete"}, UnknownItems: []string{"No runtime commands have been executed."}, Inputs: map[string]string{}}
+	return model.Profile{SchemaVersion: "1.0", Coverage: model.Coverage{Status: "complete"}, UnknownItems: []string{"project technical stack is unknown: no supported manifest evidence"}, Inputs: map[string]string{}}
 }
 
 func fact(kind, name, file string) model.Fact {
@@ -54,8 +55,25 @@ func TestRenderEmptyProjectGoldenAndNoInventedCommand(t *testing.T) {
 	if len(files) != 1 || files[0].Path != "AGENTS.md" {
 		t.Fatalf("empty project created spurious modules: %#v", files)
 	}
-	if !strings.Contains(files[0].Content, "No supported command declaration") || strings.Contains(files[0].Content, "go test") {
+	if !strings.Contains(files[0].Content, "本目录缺少可识别的项目清单和构建、测试命令") || strings.Contains(files[0].Content, "go test") {
 		t.Fatal("empty project gained a guessed command")
+	}
+	content := files[0].Content
+	if hashes := regexp.MustCompile(`[0-9a-f]{64}`).FindAllString(content, -1); len(hashes) != 1 || hashes[0] != resolve(t, p).Fingerprint {
+		t.Fatalf("expected only the resolution fingerprint, got %v", hashes)
+	}
+	for _, rule := range resolve(t, p).Rules {
+		if strings.Count(content, rule.Content) != 1 {
+			t.Fatalf("rule %s body not delivered exactly once", rule.ID)
+		}
+	}
+	last := -1
+	for _, heading := range []string{"**P0 · 安全与敏感数据**", "**P1 · Git操作授权**", "## 开工前核对项目命令", "## 调查与实施", "## 按变更内容检查", "## 验证与交付", "**最终交付与规则维护**"} {
+		pos := strings.Index(content, heading)
+		if pos <= last {
+			t.Fatalf("missing or out-of-order instruction %s", heading)
+		}
+		last = pos
 	}
 	const golden = "testdata/empty-agents.md"
 	if os.Getenv("OMBP_UPDATE_GOLDEN") == "1" {
@@ -93,19 +111,19 @@ func TestRenderMixedModulesScopesAndDuplicateManifests(t *testing.T) {
 	if len(outputs) != 3 {
 		t.Fatalf("expected root and two distinct module files: %#v", outputs)
 	}
-	if strings.Contains(outputs["AGENTS.md"], "### language.golang") || strings.Contains(outputs["web/AGENTS.md"], "### language.golang") || !strings.Contains(outputs["backend/AGENTS.md"], "### language.golang") {
+	if strings.Contains(outputs["AGENTS.md"], "**P2 · Go工程约定**") || strings.Contains(outputs["web/AGENTS.md"], "**P2 · Go工程约定**") || !strings.Contains(outputs["backend/AGENTS.md"], "**P2 · Go工程约定**") {
 		t.Fatal("nested Go rule escaped to root/frontend")
 	}
-	if !strings.Contains(outputs["web/AGENTS.md"], "### framework.react") || !strings.Contains(outputs["web/AGENTS.md"], "### language.python") || !strings.Contains(outputs["web/AGENTS.md"], "### language.typescript") {
+	if !strings.Contains(outputs["web/AGENTS.md"], "**P2 · React组件约定**") || !strings.Contains(outputs["web/AGENTS.md"], "**P2 · Python工程约定**") || !strings.Contains(outputs["web/AGENTS.md"], "**P2 · TypeScript工程约定**") {
 		t.Fatal("same-path module manifests were not combined")
 	}
-	if strings.Contains(outputs["backend/AGENTS.md"], "### core.requirements-scope") {
+	if strings.Contains(outputs["backend/AGENTS.md"], "**需求与范围**") {
 		t.Fatal("global inherited rule repeated in module")
 	}
 	if !strings.Contains(outputs["backend/AGENTS.md"], "go test ./...") || !strings.Contains(outputs["backend/AGENTS.md"], "NOT_RUN") || !strings.Contains(outputs["backend/AGENTS.md"], "backend/go.mod#module") {
 		t.Fatal("command state or source missing")
 	}
-	if strings.Index(outputs["backend/AGENTS.md"], "## Commands first") > strings.Index(outputs["backend/AGENTS.md"], "## Engineering rules") {
+	if strings.Index(outputs["backend/AGENTS.md"], "## 开工前核对项目命令") > strings.Index(outputs["backend/AGENTS.md"], "## 技术栈与项目规则") {
 		t.Fatal("commands are not before rules")
 	}
 }
@@ -116,15 +134,15 @@ func TestRenderRootLanguageDoesNotApplyToDifferentNestedModule(t *testing.T) {
 	p.Facts = []model.Fact{fact("language", "go", "go.mod"), fact("framework", "react", "web/package.json")}
 	outputs := rendered(t, p, resolve(t, p))
 	root := outputs["AGENTS.md"]
-	start := strings.Index(root, "### language.golang")
+	start := strings.Index(root, "**P2 · Go工程约定**")
 	if start < 0 {
 		t.Fatal("missing root Go rule")
 	}
-	section := strings.SplitN(root[start:], "\n### ", 2)[0]
-	if !strings.Contains(section, "Detected applicability: ` . `") || strings.Contains(section, "Detected applicability: ` . `, ` web `") {
+	section := strings.SplitN(root[start:], "\n\n", 2)[0]
+	if !strings.Contains(section, "仅适用模块 ` . `") || strings.Contains(section, "仅适用模块 ` . `, ` web `") {
 		t.Fatal("root Go rule did not restrict exact module applicability")
 	}
-	if !strings.Contains(outputs["web/AGENTS.md"], "### framework.react") || strings.Contains(outputs["web/AGENTS.md"], "### language.golang") {
+	if !strings.Contains(outputs["web/AGENTS.md"], "**P2 · React组件约定**") || strings.Contains(outputs["web/AGENTS.md"], "**P2 · Go工程约定**") {
 		t.Fatal("frontend received incompatible technical rules")
 	}
 }
@@ -155,8 +173,11 @@ Never omit authorization tests. Literal template text remains data: {{.Root}}.
 		t.Fatal(err)
 	}
 	outputs := rendered(t, p, resolve(t, p, custom))
-	if strings.Contains(outputs["AGENTS.md"], "### project.critical-paths") || strings.Contains(outputs["web/AGENTS.md"], "### project.critical-paths") || !strings.Contains(outputs["backend/AGENTS.md"], "modules ` backend `; paths ` backend/auth/** `") {
+	if strings.Contains(outputs["AGENTS.md"], "**P2 · Critical paths**") || strings.Contains(outputs["web/AGENTS.md"], "**P2 · Critical paths**") || !strings.Contains(outputs["backend/AGENTS.md"], "模块匹配 ` backend `，仓库相对路径 ` backend/auth/** `") {
 		t.Fatal("custom scope broadened or dropped")
+	}
+	if !strings.Contains(outputs["backend/AGENTS.md"], "**P2 · Critical paths**") || !strings.Contains(outputs["backend/AGENTS.md"], "子目录规则不得放宽 P0/P1 约束") {
+		t.Fatal("module instructions lost rule severity or protected ancestor precedence")
 	}
 	if !strings.Contains(outputs["backend/AGENTS.md"], "{{.Root}}") {
 		t.Fatal("rule body was evaluated as a template")
@@ -247,7 +268,7 @@ func TestRenderCommandsOutsideModuleAreStillVisibleWithTheirCwd(t *testing.T) {
 	p := profile()
 	p.Commands = []model.Command{{Name: "test", Argv: []string{"make", "test"}, Cwd: "tooling", Status: "candidate", ExecutionStatus: "NOT_RUN", Evidence: []model.Evidence{{Path: "tooling/Makefile", Pointer: "line:1", SHA256: strings.Repeat("a", 64)}}}}
 	outputs := rendered(t, p, resolve(t, p))
-	if !strings.Contains(outputs["AGENTS.md"], "make test") || !strings.Contains(outputs["AGENTS.md"], "cwd ` tooling `") {
+	if !strings.Contains(outputs["AGENTS.md"], "make test") || !strings.Contains(outputs["AGENTS.md"], "目录 ` tooling `") {
 		t.Fatal("command outside an explicit module vanished or got wrong cwd")
 	}
 }

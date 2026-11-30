@@ -11,6 +11,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/bingooyong/oh-my-blueprint/internal/rules"
 	"github.com/bingooyong/oh-my-blueprint/internal/safeio"
 	"github.com/bingooyong/oh-my-blueprint/internal/updater"
 )
@@ -196,5 +197,47 @@ func assertDirectoryNames(t *testing.T, dir string, want []string) {
 	}
 	if !reflect.DeepEqual(names, want) {
 		t.Fatalf("directory contents=%v, want %v", names, want)
+	}
+}
+
+func TestRuleSourcesInLockAndSavedValidationReport(t *testing.T) {
+	project := t.TempDir()
+	stdout := runReportCommand(t, 0, "rules", "validate", project, "--output", "rules.json", "--format", "json")
+	var fullReport struct {
+		Data struct{ Rules []rules.Rule }
+	}
+	if err := json.Unmarshal(stdout, &fullReport); err != nil || len(fullReport.Data.Rules) == 0 {
+		t.Fatalf("missing resolution: %v", err)
+	}
+	saved, err := os.ReadFile(filepath.Join(project, "rules.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var savedReport struct {
+		Data struct{ Rules []updater.RuleLock }
+	}
+	if err := json.Unmarshal(saved, &savedReport); err != nil {
+		t.Fatal(err)
+	}
+	plan := filepath.Join(t.TempDir(), "plan.json")
+	runReportCommand(t, 0, "init", project, "--plan-out", plan)
+	runReportCommand(t, 0, "init", project, "--plan", plan, "--apply")
+	root, err := safeio.Open(project)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	lock, _, err := updater.LoadLock(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(lock.Rules, savedReport.Data.Rules) || len(lock.Rules) != len(fullReport.Data.Rules) {
+		t.Fatal("lock and saved report must carry the same inventory as resolution")
+	}
+	for i, rule := range fullReport.Data.Rules {
+		entry := lock.Rules[i]
+		if entry.ID != rule.ID || entry.Version != rule.Version || entry.SHA256 != rule.SHA256 || entry.SourcePackage == "" || entry.SourcePackage != rule.Source.Package || entry.SourcePath == "" || entry.SourcePath != rule.Source.Path {
+			t.Fatalf("missing resolved provenance for %s: %+v", rule.ID, entry)
+		}
 	}
 }

@@ -108,13 +108,45 @@ func TestPlanRefusesStaleAndForgedSources(t *testing.T) {
 	}
 }
 
+func TestProjectNotesSeededOnceAtRoot(t *testing.T) {
+	root := fixture(t)
+	write(t, root, "web/package.json", `{"name":"web"}`)
+	if err := Apply(t.Context(), build(t, root), testVersion); err != nil {
+		t.Fatal(err)
+	}
+	original := read(t, root, "AGENTS.md")
+	block, err := ManagedBlock(original)
+	if err != nil {
+		t.Fatal(err)
+	}
+	notes := strings.TrimPrefix(original, block)
+	if !strings.Contains(notes, "## 项目实战") || strings.Contains(block, "## 项目实战") {
+		t.Fatal("root project notes must appear after the managed block")
+	}
+	if strings.Contains(read(t, root, "web/AGENTS.md"), "## 项目实战") {
+		t.Fatal("project notes repeated in module instructions")
+	}
+	for _, suffix := range []string{"\r\n\r\n## 本项目命令\r\n保留末行原样", "\n"} {
+		write(t, root, "AGENTS.md", block+suffix)
+		if err := Apply(t.Context(), build(t, root), testVersion); err != nil {
+			t.Fatal(err)
+		}
+		if got := read(t, root, "AGENTS.md"); got != block+suffix {
+			t.Fatal("regeneration changed the edited or removed project notes")
+		}
+		if next := build(t, root); len(next.Changes) != 0 {
+			t.Fatalf("expected clean replay, got %d changes", len(next.Changes))
+		}
+	}
+}
+
 func TestBuildProtectsOwnershipAndVersions(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
 		change func(*testing.T, string)
 	}{
 		{"manual-managed", func(t *testing.T, r string) {
-			write(t, r, "AGENTS.md", strings.Replace(read(t, r, "AGENTS.md"), "Engineering instructions", "manual edit", 1))
+			write(t, r, "AGENTS.md", strings.Replace(read(t, r, "AGENTS.md"), begin+"\n", begin+"\nmanual edit\n", 1))
 		}},
 		{"missing-lock", func(t *testing.T, r string) {
 			if e := os.Remove(filepath.Join(r, lockPath)); e != nil {
