@@ -68,7 +68,7 @@ func TestRenderEmptyProjectGoldenAndNoInventedCommand(t *testing.T) {
 		}
 	}
 	last := -1
-	for _, heading := range []string{"**P0 · 安全与敏感数据**", "**P1 · Git操作授权**", "## 开工前核对项目命令", "## 调查与实施", "## 按变更内容检查", "## 验证与交付", "**最终交付与规则维护**"} {
+	for _, heading := range []string{"- **P0 · 安全与敏感数据**：", "- **P1 · Git操作授权**：", "## 开工前核对项目命令", "## 调查与实施", "- **需求与范围**：", "## 按变更内容检查", "## 验证与交付", "- **最终交付与规则维护**：", "未标级别的通用规则均为 P1。"} {
 		pos := strings.Index(content, heading)
 		if pos <= last {
 			t.Fatalf("missing or out-of-order instruction %s", heading)

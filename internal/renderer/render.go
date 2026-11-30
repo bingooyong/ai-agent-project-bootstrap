@@ -19,7 +19,7 @@ import (
 	"github.com/bingooyong/oh-my-blueprint/internal/safeio"
 )
 
-const TemplateVersion = "1.1.0"
+const TemplateVersion = "1.1.1"
 const AdapterVersion = adapters.CodexVersion
 
 // TemplateFingerprint binds both the page layout and its rule formatting.
@@ -57,7 +57,7 @@ type view struct {
 }
 
 const documentTemplate = `{{define "rules"}}{{range .}}
-**{{.Title}}**{{if .Scope}}（{{.Scope}}）{{end}}{{if .InlineBody}}　{{else}}
+{{if .InlineBody}}- {{end}}**{{.Title}}**{{if .Scope}}（{{.Scope}}）{{end}}{{if .InlineBody}}：{{else}}
 
 {{end}}{{.Content}}{{end}}{{end -}}
 <!-- ombp:begin id=project-core schema=1 -->
@@ -87,7 +87,7 @@ const documentTemplate = `{{define "rules"}}{{range .}}
 {{if .Warnings}}规则审查：
 {{range .Warnings}}- {{.}}
 {{end}}
-{{end}}子目录规则不得放宽 P0/P1 约束。硬性限制由系统权限、CI 和分支保护执行。修改受管规则时，更新规则源并审阅计划；项目约定写在标记外。
+{{end}}{{if .Root}}未标级别的通用规则均为 P1。{{end}}子目录规则不得放宽 P0/P1 约束。硬性限制由系统权限、CI 和分支保护执行。修改受管规则时，更新规则源并审阅计划；项目约定写在标记外。
 <!-- ombp:end id=project-core -->
 `
 
@@ -104,6 +104,9 @@ func arrangeRules(input []ruleView) (authorization []ruleView, sections []ruleSe
 		var found []ruleView
 		for _, id := range ids {
 			if rule, ok := remaining[id]; ok {
+				if rule.Severity != "P1" || id == "core.git-authorization" {
+					rule.Title = rule.Severity + " · " + rule.Title
+				}
 				found = append(found, rule)
 				delete(remaining, id)
 			}
@@ -117,10 +120,6 @@ func arrangeRules(input []ruleView) (authorization []ruleView, sections []ruleSe
 		}
 	}
 	authorization = append(authorization, take("core.git-authorization")...)
-	for i := range authorization {
-		r := &authorization[i]
-		r.Title = r.Severity + " · " + r.Title
-	}
 	implementation := take("core.requirements-scope", "core.pre-change-investigation", "core.architecture", "core.code-quality")
 	byTask := take("core.api-compatibility", "core.database-safety", "core.frontend-behavior", "core.dependency-governance", "core.environment-release")
 	verification := take("core.test-evidence", "core.adversarial-review", "core.documentation-consistency", "core.delivery-report")
