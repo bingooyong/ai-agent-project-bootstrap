@@ -19,4 +19,11 @@ Use manual construction, narrow package boundaries and standard testing. Fixed d
 - Report output is a separate create-only action. Preserve findings when report persistence fails, and do not copy full preview or recovery payloads into a saved report. Check local instruction links with bounded, no-follow metadata only.
 - Bind parsed custom rules and overrides to raw source digests from the same read. Record exact replacement lineage without free-form notes in lock and persisted report data. A local override is not enterprise policy authority or permission to change a locked version.
 - Strict YAML/JSON typed decoding rejects missing required fields recursively. `omitempty` and `schema:"optional"` mark optional fields; explicit null values remain invalid.
-- The Go scanner validates dependency version tokens in both inline and block `require` directives. This is token syntax only; module-path major compatibility remains outside the parser subset.
+- The Go scanner validates dependency version tokens in both inline and block `require` directives. Unquoted requirements must also match Go path-major rules. A mismatched /vN or a nested directive returns incomplete. Other directive bodies remain outside full module grammar validation.
+
+## Static evidence and preview contracts
+
+- Scope dependency names to their manifest ecosystem before emitting a fact. A Python requirement named react cannot activate the npm React rule. Return incomplete for TOML triple quotes before interpreting lines in the string as declarations.
+- Only an external GitHub Actions workflow may use a null scalar directly under an event in the top-level `on` mapping. OMBP config, lock, plan and stored profile still use strict typed decoding.
+- A stored profile requires complete coverage and every command marked `NOT_RUN`. The profile reader returns 2 for an invalid snapshot. A check of an otherwise readable project reports a blocking `PROFILE_INVALID` finding.
+- Text previews list changed paths. `diff` and `init --print-diff` display individual patch lines with terminal controls escaped. JSON retains structured changes. Saved reports contain paths and digests. Exercise the dry-run, saved plan, apply and clean replay through the CLI.

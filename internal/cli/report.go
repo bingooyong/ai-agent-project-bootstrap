@@ -8,7 +8,9 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/spf13/cobra"
 
@@ -94,6 +96,55 @@ func reportWriteError(err error) *commandError {
 	return &commandError{3, "report file already exists or could not be safely created"}
 }
 
+// Keep project-controlled control characters visible without interpreting them
+// on a terminal. Only the line boundaries of a generated patch are structural.
+func displayText(text string, multiline bool) string {
+	var b strings.Builder
+	start := 0
+	for i := 0; i < len(text); {
+		r, size := utf8.DecodeRuneInString(text[i:])
+		invalid := r == utf8.RuneError && size == 1
+		if invalid || !(strconv.IsPrint(r) || multiline && r == '\n') {
+			b.WriteString(text[start:i])
+			if invalid {
+				fmt.Fprintf(&b, "\\x%02x", text[i])
+			} else {
+				quoted := strconv.QuoteRune(r)
+				b.WriteString(quoted[1 : len(quoted)-1])
+			}
+			start = i + size
+		}
+		i += size
+	}
+	if start == 0 {
+		return text
+	}
+	b.WriteString(text[start:])
+	return b.String()
+}
+
+func writePlanPreview(w io.Writer, p updater.Plan) error {
+	if len(p.Changes) == 0 {
+		_, err := fmt.Fprintln(w, "No file changes.")
+		return err
+	}
+	for _, c := range p.Changes {
+		action := "update"
+		if c.BeforeSHA256 == "" {
+			action = "create"
+		}
+		if _, err := fmt.Fprintf(w, "%s  %s\n", action, displayText(c.Path, false)); err != nil {
+			return err
+		}
+	}
+	for _, c := range p.Changes {
+		if _, err := io.WriteString(w, displayText(c.Diff, true)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func writeReport(w io.Writer, format string, r Report) error {
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
@@ -103,13 +154,21 @@ func writeReport(w io.Writer, format string, r Report) error {
 	if _, err := fmt.Fprintf(w, "%s: %s\n", r.Command, r.Result); err != nil {
 		return err
 	}
-	if r.Data != nil {
-		if err := enc.Encode(r.Data); err != nil {
+	if plan, ok := r.Data.(updater.Plan); ok {
+		if err := writePlanPreview(w, plan); err != nil {
+			return err
+		}
+	} else if r.Data != nil {
+		body, err := json.MarshalIndent(r.Data, "", "  ")
+		if err != nil {
+			return err
+		}
+		if _, err := fmt.Fprintln(w, displayText(string(body), true)); err != nil {
 			return err
 		}
 	}
 	for _, f := range r.Findings {
-		if _, err := fmt.Fprintf(w, "%s: %s\n", f.Code, f.Evidence); err != nil {
+		if _, err := fmt.Fprintf(w, "%s: %s\n", displayText(f.Code, false), displayText(f.Evidence, false)); err != nil {
 			return err
 		}
 	}

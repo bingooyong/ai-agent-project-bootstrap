@@ -4,7 +4,9 @@
 
 本地优先的 AI Agent 工程初始化与规则治理工具。根据工程文件生成可追溯画像，匹配版本化工程规则，逐步交付配置生成、持续维护、多 Agent 适配与 Skills 管理。
 
-## 开发
+## 从源码运行
+
+在仓库根目录使用 Go 1.25 或更高版本构建。当前开发版本为 `0.1.0-dev`。macOS arm64 和 Linux arm64 已实际运行扫描、计划应用和 CI 检查。[验收记录](docs/implementation/ACCEPTANCE.md)
 
 ```sh
 make build
@@ -26,7 +28,7 @@ Go module 为 `github.com/bingooyong/oh-my-blueprint`，最低版本设计为 Go
 
 ```sh
 # 预览不写文件，也不执行被扫描工程中的命令
-./build/ombp init /path/to/project --dry-run --print-diff --format json
+./build/ombp init /path/to/project --dry-run --print-diff
 
 # 显式保存计划到一个不存在的文件，审阅后再应用
 ./build/ombp init /path/to/project --plan-out /tmp/ombp-reviewed-plan.json --format json

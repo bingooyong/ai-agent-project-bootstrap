@@ -1,6 +1,6 @@
 # 当前实施与验收状态
 
-日期：2026-11-21。完整目标仍为使用 Trellis 规划并实现 OMBP 的 WP-00～WP-14。离线核心已进入实际命令和平台验收，项目状态仍为 **PARTIAL**。
+更新于 2026-11-30。完整目标仍为使用 Trellis 规划并实现 OMBP 的 WP-00～WP-14。离线核心已进入实际命令和平台验收，项目状态仍为 **PARTIAL**。
 
 ## 当前可运行范围
 
@@ -13,7 +13,13 @@
 
 生成包括项目配置、稳定证据画像、规则锁、根和实际模块的 Codex 指令。读取/写入以 macOS/Linux 的 no-follow 目录句柄实现；Windows 严格 I/O 仍显式拒绝。交叉编译成功不等于 Windows、Linux 或 Agent 原生运行验收。
 
-## 本轮证据
+## 2026-11-30 可运行版本
+
+macOS arm64 的 Go 1.27.3 通过 53 项构建、静态检查、全树 race 和 CLI 流程。文本预览的逐行差异在临时工程通过 `git apply --check`。保存计划、应用、CI 检查和重复预览均已实际运行。Linux arm64 禁网容器完成 14 个 CLI 场景及 scanner、strictio、safeio、updater、governance、cli 六包测试，未启用 CGO 和 race。[macOS 集成](../05-testing/evidence/2026-11-30-offline-core-01/results.json) · [Linux 运行](../05-testing/evidence/2026-11-30-linux-arm64-01/results.json)
+
+四个公开工程样本的预期声明及其来源位置全部命中（9/9），没有额外标签。该分母限于固定版本和所选类别。[样本结果](../05-testing/evidence/2026-11-30-real-projects-03/results.json)
+
+## 2026-11-21 验收基线
 
 [当前集成结果](../05-testing/evidence/2026-11-21-go-mod-validation-01/results.json)记录 53 个检查与命令场景，全部通过，验证期间源码摘要稳定。本轮还覆盖重复 `go.mod` 版本声明：扫描返回退出码 3，并明确报告 incomplete。`doctor` 会阻断孤立写锁，对事务目录无法检查时也返回 incomplete。Go 1.27.3 与 1.25.5 全树 race 通过。[严格必需字段回归](../05-testing/evidence/2026-11-21-strict-required-fields-01/results.json)补充验证递归缺项拒绝、可选字段接受及已存画像完整覆盖要求。[Go 模块语法回归](../05-testing/evidence/2026-11-21-gomod-directive-syntax-01/results.json)覆盖有效预发布版本/工具链语法、非法版本和工具链语法以及块内顶层声明。[Go require 版本回归](../05-testing/evidence/2026-11-21-gomod-require-version-01/results.json)覆盖 inline/block 依赖版本语法和不完整 semver token。较早的 [WP-06 记录](../05-testing/evidence/2026-11-21-wp06-integration-01/results.json)和 [规则/恢复记录](../05-testing/evidence/2026-11-21-provenance-recovery-02/results.json)保留历史状态。
 
@@ -47,7 +53,7 @@
 
 | 验收项 | 当前证据与缺口 | 状态 |
 | --- | --- | --- |
-| AC-01 证据化项目识别 | 六组合成夹具验证语言、模块、命令及证据；Node 包管理器字段、锁文件和工作区继承可溯源；Go/TOML 仍为静态子集 | PARTIAL |
+| AC-01 证据化项目识别 | 六组合成夹具与四个固定版本公开工程有实测；Node 包管理器字段、锁文件和工作区继承可溯源；Go/TOML 仍为静态子集 | PARTIAL |
 | AC-02 规则解析与 Codex 输出 | 全局/模块渲染及预算有回归测试，macOS 上四种 Codex 启动方式已实测 | 当前切片通过 |
 | AC-03 预览/显式计划应用 | CLI 进程验证 Dry Run 无项目写入、根目录绑定、计划重算、应用及重复生成 | 当前切片通过 |
 | AC-04 人工/已有文件保护 | 未接管、受管区修改、override、链接、过期来源等被拒绝；完整接管/迁移尚未实现且不自动覆盖 | PARTIAL |
@@ -64,4 +70,4 @@
 2. 按 [Windows 文件访问的设计和验收条件](../../.trellis/tasks/11-20-ombp-wp07/research/windows-strict-io.md)实现严格 I/O；本机未找到原生环境，当前仍明确拒绝。事务目录的长期保留和清理策略仍待完成。
 3. MVP 全项审查后按 DAG 推进版本升级与迁移、Update/Audit、多 Agent、Skills、Registry、AI 与团队治理。
 
-当前分支为 `feat/ombp-offline-core`，本轮增量尚未提交。没有执行远程更名、发布制品、部署、生产连接或用户全局配置修改。
+离线核心已于 2026-11-30 合并至 main。可通过仓库根目录的 `make build` 构建 CLI。

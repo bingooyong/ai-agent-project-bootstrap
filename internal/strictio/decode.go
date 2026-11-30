@@ -20,6 +20,24 @@ const maxNodes = 100000
 // Decode accepts one YAML or JSON document with exact, known typed fields and
 // rejects missing fields unless the type marks them optional.
 func Decode(data []byte, out any) error {
+	return decode(data, out, "")
+}
+
+// CheckDeclarationMapping reads a nonempty external YAML mapping. An optional
+// top-level mapping can have null values for entries with no configuration
+// (for example, events in a GitHub workflow's "on" mapping).
+func CheckDeclarationMapping(data []byte, nullableEntriesOf string) error {
+	var mapping map[string]any
+	if err := decode(data, &mapping, nullableEntriesOf); err != nil {
+		return err
+	}
+	if len(mapping) == 0 {
+		return errors.New("empty declaration mapping")
+	}
+	return nil
+}
+
+func decode(data []byte, out any, nullableEntriesOf string) error {
 	if len(data) > 4<<20 || !utf8.Valid(data) {
 		return errors.New("document exceeds size limit or is not UTF-8")
 	}
@@ -33,7 +51,7 @@ func Decode(data []byte, out any) error {
 		return errors.New("exactly one document required")
 	}
 	count := 0
-	if err := validate(&tree, 0, &count); err != nil {
+	if err := validate(&tree, 0, &count, nullableEntries(&tree, nullableEntriesOf)); err != nil {
 		return err
 	}
 	t := reflect.TypeOf(out)
@@ -159,7 +177,28 @@ func checkType(n *yaml.Node, t reflect.Type) error {
 	return nil
 }
 
-func validate(n *yaml.Node, depth int, count *int) error {
+func nullableEntries(doc *yaml.Node, field string) map[*yaml.Node]bool {
+	if field == "" || len(doc.Content) != 1 || doc.Content[0].Kind != yaml.MappingNode {
+		return nil
+	}
+	root := doc.Content[0]
+	for i := 0; i < len(root.Content); i += 2 {
+		options := root.Content[i+1]
+		if root.Content[i].Value == field && options.Kind == yaml.MappingNode {
+			allowed := make(map[*yaml.Node]bool)
+			for j := 1; j < len(options.Content); j += 2 {
+				entry := options.Content[j]
+				if entry.Kind == yaml.ScalarNode && entry.Tag == "!!null" {
+					allowed[entry] = true
+				}
+			}
+			return allowed
+		}
+	}
+	return nil
+}
+
+func validate(n *yaml.Node, depth int, count *int, nullable map[*yaml.Node]bool) error {
 	*count++
 	if depth > maxDepth || *count > maxNodes {
 		return errors.New("document depth or node budget exceeded")
@@ -167,7 +206,7 @@ func validate(n *yaml.Node, depth int, count *int) error {
 	if n.Kind == yaml.AliasNode || n.Anchor != "" {
 		return errors.New("YAML anchors and aliases are not supported")
 	}
-	if n.Tag == "!!null" || (n.Tag != "" && n.Tag != "!!map" && n.Tag != "!!seq" && n.Tag != "!!str" && n.Tag != "!!bool" && n.Tag != "!!int" && n.Tag != "!!float") {
+	if !nullable[n] && (n.Tag != "" && n.Tag != "!!map" && n.Tag != "!!seq" && n.Tag != "!!str" && n.Tag != "!!bool" && n.Tag != "!!int" && n.Tag != "!!float") {
 		return errors.New("null or unsupported YAML type")
 	}
 	if n.Kind == yaml.MappingNode {
@@ -181,7 +220,7 @@ func validate(n *yaml.Node, depth int, count *int) error {
 		}
 	}
 	for _, child := range n.Content {
-		if err := validate(child, depth+1, count); err != nil {
+		if err := validate(child, depth+1, count, nullable); err != nil {
 			return err
 		}
 	}

@@ -29,6 +29,8 @@ var goModuleVersion = regexp.MustCompile(
 		`(?:-` + goPrereleaseIdentifier + `(?:\.` + goPrereleaseIdentifier + `)*)?` +
 		`(?:\+` + goBuildIdentifier + `(?:\.` + goBuildIdentifier + `)*)?)?)?$`,
 )
+var goSlashMajor = regexp.MustCompile(`/(v[0-9.]+)$`)
+var goPkgInMajor = regexp.MustCompile(`\.(v0|v[1-9][0-9]*(?:-unstable)?)$`)
 var goVersion = regexp.MustCompile(`^([1-9][0-9]*)\.(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*))?([a-z]+[0-9]+)?$`)
 var goToolchain = regexp.MustCompile(`^default$|^go1($|\.)`)
 
@@ -102,13 +104,38 @@ func (s *scan) declaration(name, kind, value string) error {
 		return errors.New("empty or non-UTF8 declaration")
 	}
 	if strings.HasSuffix(name, ".yaml") || strings.HasSuffix(name, ".yml") {
-		var value map[string]any
-		if err := strictio.Decode(data, &value); err != nil || len(value) == 0 {
+		nullableEntriesOf := ""
+		if value == "github-actions" {
+			nullableEntriesOf = "on"
+		}
+		if err := strictio.CheckDeclarationMapping(data, nullableEntriesOf); err != nil {
 			return errors.New("invalid YAML declaration")
 		}
 	}
 	s.fact(kind, value, "", name, "")
 	return nil
+}
+
+// Path-major rules follow the Go modfile parser for our unquoted token subset.
+func validGoRequirement(fields []string) bool {
+	if len(fields) != 2 || !moduleName.MatchString(fields[0]) || !goModuleVersion.MatchString(fields[1]) {
+		return false
+	}
+	module, version := fields[0], fields[1]
+	major, _, _ := strings.Cut(version, ".")
+	if strings.HasPrefix(module, "gopkg.in/") {
+		match := goPkgInMajor.FindStringSubmatch(module)
+		if match == nil {
+			return false
+		}
+		want := strings.TrimSuffix(match[1], "-unstable")
+		// Go preserves legacy v0.0.0- pseudo-versions for .v1 modules.
+		return major == want || want == "v1" && strings.HasPrefix(version, "v0.0.0-")
+	}
+	if match := goSlashMajor.FindStringSubmatch(module); match != nil {
+		return major != "v0" && major != "v1" && major == match[1]
+	}
+	return major == "v0" || major == "v1" || strings.HasSuffix(version, "+incompatible")
 }
 
 func (s *scan) goMod(name string) error {
@@ -117,7 +144,8 @@ func (s *scan) goMod(name string) error {
 		return errors.New("invalid Go module")
 	}
 	lines := bufio.NewScanner(bytes.NewReader(data))
-	hasModule, hasGoVersion, hasToolchain, requireBlock, otherBlock := false, false, false, false, false
+	hasModule, hasGoVersion, hasToolchain := false, false, false
+	block := ""
 	lineNo := 0
 	for lines.Scan() {
 		lineNo++
@@ -126,60 +154,67 @@ func (s *scan) goMod(name string) error {
 		if len(fields) == 0 {
 			continue
 		}
+		if block == "require" && fields[0] != ")" {
+			if !validGoRequirement(fields) {
+				return errors.New("invalid module requirement")
+			}
+			s.dependency(fields[0], name, fmt.Sprintf("line:%d", lineNo), "go")
+			continue
+		}
 		switch fields[0] {
 		case "module":
-			if requireBlock || otherBlock || hasModule || len(fields) != 2 || !moduleName.MatchString(fields[1]) {
+			if block != "" || hasModule || len(fields) != 2 || !moduleName.MatchString(fields[1]) {
 				return errors.New("invalid module directive")
 			}
 			hasModule = true
 		case "go":
-			if requireBlock || otherBlock || hasGoVersion || len(fields) != 2 || !goVersion.MatchString(fields[1]) {
+			if block != "" || hasGoVersion || len(fields) != 2 || !goVersion.MatchString(fields[1]) {
 				return errors.New("invalid go directive")
 			}
 			hasGoVersion = true
 			s.fact("runtime", "go", fields[1], name, fmt.Sprintf("line:%d", lineNo))
 		case "toolchain":
-			if requireBlock || otherBlock || hasToolchain || len(fields) != 2 || !goToolchain.MatchString(fields[1]) {
+			if block != "" || hasToolchain || len(fields) != 2 || !goToolchain.MatchString(fields[1]) {
 				return errors.New("invalid toolchain directive")
 			}
 			hasToolchain = true
 			s.profile.UnknownItems = append(s.profile.UnknownItems, name+": toolchain version is declared but not validated against installed runtime")
 		case "require":
+			if block != "" {
+				return errors.New("nested require directive")
+			}
 			if len(fields) == 2 && fields[1] == "(" {
-				requireBlock = true
-			} else if len(fields) == 3 && moduleName.MatchString(fields[1]) && goModuleVersion.MatchString(fields[2]) {
+				block = "require"
+			} else if validGoRequirement(fields[1:]) {
 				s.dependency(fields[1], name, fmt.Sprintf("line:%d", lineNo), "go")
 			} else {
 				return errors.New("invalid require directive")
 			}
 		case ")":
-			if !requireBlock && !otherBlock || len(fields) != 1 {
+			if block == "" || len(fields) != 1 {
 				return errors.New("unmatched module block")
 			}
-			requireBlock = false
-			otherBlock = false
+			block = ""
 		case "godebug", "replace", "exclude", "retract", "tool", "ignore":
-			if len(fields) < 2 || requireBlock || otherBlock {
+			if len(fields) < 2 || block != "" {
 				return errors.New("invalid module directive")
 			}
 			if fields[len(fields)-1] == "(" {
-				otherBlock = true
+				if len(fields) != 2 {
+					return errors.New("invalid module block")
+				}
+				block = fields[0]
 			}
 			// Go's evolving directive grammar is not a shell interface. These
 			// declarations remain unexpanded and are explicit review items.
 			s.profile.UnknownItems = append(s.profile.UnknownItems, name+": additional Go module directives are not evaluated")
 		default:
-			if requireBlock {
-				if len(fields) != 2 || !moduleName.MatchString(fields[0]) || !goModuleVersion.MatchString(fields[1]) {
-					return errors.New("invalid module requirement")
-				}
-				s.dependency(fields[0], name, fmt.Sprintf("line:%d", lineNo), "go")
-			} else if !otherBlock {
+			if block == "" || fields[len(fields)-1] == "(" {
 				return errors.New("unsupported module syntax")
 			}
 		}
 	}
-	if lines.Err() != nil || !hasModule || requireBlock || otherBlock {
+	if lines.Err() != nil || !hasModule || block != "" {
 		return errors.New("incomplete Go module")
 	}
 	cwd := path.Dir(name)
@@ -229,32 +264,49 @@ func (s *scan) makefile(name string) error {
 	return nil
 }
 
+var pythonNameSeparators = regexp.MustCompile(`[-_.]+`)
+
 func (s *scan) dependency(name, file, pointer, ecosystem string) {
-	normal := strings.ToLower(strings.ReplaceAll(name, "_", "-"))
+	switch ecosystem {
+	case "python":
+		// Python distribution names fold case and runs of these separators.
+		name = pythonNameSeparators.ReplaceAllString(strings.ToLower(name), "-")
+	case "go":
+		// goMod already validated the path-major suffix against the version.
+		// Strip only that component, preserving case and any submodule path.
+		name = goSlashMajor.ReplaceAllString(name, "")
+	}
+
 	var kind, detected string
-	switch {
-	case normal == "react" || normal == "react-dom":
+	switch ecosystem + ":" + name {
+	case "npm:react", "npm:react-dom":
 		kind, detected = "framework", "react"
-	case normal == "fastapi" || normal == "django" || normal == "flask":
-		kind, detected = "framework", normal
-	case normal == "github.com/gin-gonic/gin":
+	case "python:fastapi", "python:django", "python:flask":
+		kind, detected = "framework", name
+	case "go:github.com/gin-gonic/gin":
 		kind, detected = "framework", "gin"
-	case strings.HasPrefix(normal, "github.com/labstack/echo/"):
+	case "go:github.com/labstack/echo":
 		kind, detected = "framework", "echo"
-	case normal == "mysql" || normal == "mysql2" || normal == "mysqlclient" || normal == "pymysql" || normal == "mysql-connector-python" || normal == "github.com/go-sql-driver/mysql":
+	case "npm:mysql", "npm:mysql2", "python:mysql", "python:mysqlclient", "python:pymysql",
+		"python:mysql-connector-python", "go:github.com/go-sql-driver/mysql":
 		kind, detected = "database", "mysql"
-	case normal == "pg" || normal == "postgres" || normal == "psycopg" || normal == "psycopg2" || normal == "psycopg2-binary" || normal == "asyncpg" || normal == "github.com/lib/pq" || strings.HasPrefix(normal, "github.com/jackc/pgx/"):
+	case "npm:pg", "npm:postgres", "python:postgres", "python:psycopg", "python:psycopg2",
+		"python:psycopg2-binary", "python:asyncpg", "go:github.com/lib/pq", "go:github.com/jackc/pgx":
 		kind, detected = "database", "postgresql"
-	case normal == "oracledb" || normal == "cx-oracle" || normal == "github.com/godror/godror":
+	case "npm:oracledb", "python:oracledb", "python:cx-oracle", "go:github.com/godror/godror":
 		kind, detected = "database", "oracle"
-	case normal == "gorm.io/gorm":
+	case "go:gorm.io/gorm":
 		kind, detected = "orm", "gorm"
-	case normal == "sqlalchemy" || normal == "prisma" || normal == "@prisma/client":
-		kind, detected = "orm", strings.TrimPrefix(strings.TrimSuffix(normal, "/client"), "@")
-	case normal == "pytest" || normal == "jest" || normal == "vitest" || normal == "playwright" || normal == "@playwright/test":
-		kind, detected = "test_tool", strings.TrimPrefix(strings.TrimSuffix(normal, "/test"), "@")
+	case "python:sqlalchemy":
+		kind, detected = "orm", "sqlalchemy"
+	case "npm:prisma", "npm:@prisma/client", "python:prisma":
+		kind, detected = "orm", "prisma"
+	case "python:pytest", "npm:jest", "npm:vitest":
+		kind, detected = "test_tool", name
+	case "npm:playwright", "npm:@playwright/test", "python:playwright":
+		kind, detected = "test_tool", "playwright"
+	default:
+		return
 	}
-	if kind != "" {
-		s.fact(kind, detected, ecosystem, file, pointer)
-	}
+	s.fact(kind, detected, ecosystem, file, pointer)
 }

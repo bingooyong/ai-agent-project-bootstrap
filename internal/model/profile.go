@@ -52,3 +52,17 @@ type Profile struct {
 	Inputs        map[string]string `json:"inputs" yaml:"inputs"`
 	Coverage      Coverage          `json:"coverage" yaml:"coverage"`
 }
+
+// ValidStoredSnapshot checks the static execution contract when reading a saved profile.
+// The scanner returns incomplete profiles to its caller, but only a complete one can be saved.
+func (p Profile) ValidStoredSnapshot() bool {
+	if p.SchemaVersion != "1.0" || p.Coverage.Status != "complete" {
+		return false
+	}
+	for _, command := range p.Commands {
+		if command.ExecutionStatus != "NOT_RUN" {
+			return false
+		}
+	}
+	return true
+}

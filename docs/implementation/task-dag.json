@@ -33,9 +33,10 @@
       ],
       "evidence": [
         "docs/05-testing/evidence/2026-11-21-go-mod-validation-01/results.json",
-        "docs/05-testing/evidence/2026-11-21-strict-required-fields-01/results.json"
+        "docs/05-testing/evidence/2026-11-21-strict-required-fields-01/results.json",
+        "docs/05-testing/evidence/2026-11-30-offline-core-01/results.json"
       ],
-      "delivery_note": "CLI、显式配置及报告参数已交付；报告 Schema 通过退出码 0–4 和报告文件结构测试，严格解码拒绝缺少必需字段的 profile。其他业务约束仍由运行时执行。"
+      "delivery_note": "读取已存画像时，profile 与 check 均验证完整覆盖及所有命令的 NOT_RUN 状态。其他 Schema 业务约束仍按各命令验证。"
     },
     {
       "id": "WP-02",
@@ -54,9 +55,11 @@
         "docs/05-testing/evidence/2026-11-21-scanner-matrix-01/scanner-race-coverage.json",
         "docs/05-testing/evidence/2026-11-21-scanner-budget-02/results.json",
         "docs/05-testing/evidence/2026-11-21-gomod-directive-syntax-01/results.json",
-        "docs/05-testing/evidence/2026-11-21-gomod-require-version-01/results.json"
+        "docs/05-testing/evidence/2026-11-21-gomod-require-version-01/results.json",
+        "docs/05-testing/evidence/2026-11-30-real-projects-03/results.json",
+        "docs/05-testing/evidence/2026-11-30-linux-arm64-01/results.json"
       ],
-      "delivery_note": "六组合成夹具与资源边界有实测；Node 选择和 Go 版本/工具链/require 版本语法有回归，非法 token 拒绝并标 incomplete。路径主版本兼容性未校验；Go/TOML 仍是静态解析子集，真实工程精度未验。"
+      "delivery_note": "四个固定版本的公开发行树中命中 9/9 个预期声明与位置，零额外项。按依赖生态识别，Go require 校验路径主版本，Python 多行字符串返回 incomplete。精度限于所测样本，Go/TOML 仍为静态子集。"
     },
     {
       "id": "WP-03",
@@ -108,9 +111,10 @@
       ],
       "evidence": [
         "docs/05-testing/evidence/2026-11-21-doctor-transaction-04/results.json",
-        "docs/05-testing/evidence/2026-11-21-doctor-transaction-linux-04/results.json"
+        "docs/05-testing/evidence/2026-11-21-doctor-transaction-linux-04/results.json",
+        "docs/05-testing/evidence/2026-11-30-offline-core-01/results.json"
       ],
-      "delivery_note": "预览、计划应用、受管区保护与七个进程中断窗口已有回归，包括只移除死进程的孤立锁；迁移、其余平台与事务保留策略仍待验收。"
+      "delivery_note": "文本预览列出创建与更新路径，可请求逐行差异。初始化、幂等性、人工内容保护、日志和孤立锁恢复已有验收。迁移与事务保留策略仍待交付。"
     },
     {
       "id": "WP-06",
@@ -143,9 +147,11 @@
       "evidence": [
         "docs/05-testing/evidence/2026-11-21-go-mod-validation-01/results.json",
         "docs/05-testing/evidence/2026-11-21-go-mod-validation-linux-02/results.json",
-        "docs/05-testing/evidence/2026-11-21-codex-native-02/results.json"
+        "docs/05-testing/evidence/2026-11-21-codex-native-02/results.json",
+        "docs/05-testing/evidence/2026-11-30-offline-core-01/results.json",
+        "docs/05-testing/evidence/2026-11-30-linux-arm64-01/results.json"
       ],
-      "delivery_note": "macOS arm64 两套 Go 全树 race、Linux arm64 CLI 和四包原生测试、Codex 四种加载场景已通过；其余平台原生矩阵与完整 MVP 门禁仍开放。"
+      "delivery_note": "2026-11-30 macOS arm64 集成 53 项，Linux arm64 禁网容器 14 个 CLI 场景和六个包测试通过。其余原生平台及完整 MVP 验收仍开放。"
     },
     {
       "id": "WP-08",

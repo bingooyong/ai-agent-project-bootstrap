@@ -165,6 +165,69 @@ func TestScanAcceptsGoModuleVersionForms(t *testing.T) {
 	}
 }
 
+func TestScanGoRequirementPathMajor(t *testing.T) {
+	for _, tc := range []struct {
+		module, version string
+		valid           bool
+	}{
+		{"example.test/pkg", "v1.9.1", true},
+		{"example.test/pkg", "v2.0.0", false},
+		{"example.test/pkg", "v2.0.0+incompatible", true},
+		{"example.test/pkg", "v2.0.0+vendor.incompatible", false},
+		{"example.test/pkg/v23", "v23", true},
+		{"example.test/pkg/v2", "v1.1.0", false},
+		{"example.test/pkg/v2", "v3.0.0+incompatible", false},
+		{"example.test/pkg/v0", "v0.1.0", false},
+		{"example.test/pkg/v1", "v1.0.0", false},
+		{"example.test/pkg/v02", "v2.0.0", false},
+		{"example.test/pkg/v2.1", "v2.1.0", false},
+		{"example.test/pkg/v2beta", "v1.0.0", true},
+		{"gopkg.in/pkg.v0", "v0.1.0", true},
+		{"gopkg.in/pkg.v1", "v0.0.0-20161208181325-20d25e280405", true},
+		{"gopkg.in/pkg.v2-unstable", "v2.1.0", true},
+		{"gopkg.in/pkg.v0-unstable", "v0.1.0", false},
+		{"gopkg.in/pkg.v2", "v1.1.0", false},
+		{"gopkg.in/pkg.v02", "v2.1.0", false},
+		{"gopkg.in/pkg", "v1.1.0", false},
+	} {
+		for _, block := range []bool{false, true} {
+			dep := tc.module + " " + tc.version
+			directive := "require " + dep
+			if block {
+				directive = "require (\n" + dep + "\n)"
+			}
+			dir := project(t, map[string]string{"go.mod": "module example.test/fixture\n" + directive + "\n"})
+			profile, err := Scan(t.Context(), dir, DefaultOptions())
+			if tc.valid && (err != nil || profile.Coverage.Status != "complete") ||
+				!tc.valid && (err == nil || profile.Coverage.Status != "incomplete") {
+				t.Errorf("%q: valid=%t, scan returned %v, coverage %s", directive, tc.valid, err, profile.Coverage.Status)
+			}
+		}
+	}
+}
+
+func TestScanGoDirectiveBlocks(t *testing.T) {
+	for _, tc := range []struct {
+		directive string
+		valid     bool
+	}{
+		{"require (\nrequire example.test/pkg v1.0.0\n)", false},
+		{"require (\nrequire (\n)", false},
+		{"exclude (\nrequire example.test/pkg v1.0.0\n)", false},
+		{"exclude (\nrequire (\n)", false},
+		{"exclude (\nother (\n)", false},
+		{"require (\nrequire v1.0.0\n)", true},
+		{"require (\nexample.test/a v1.0.0\n)\nrequire example.test/b v1.0.0", true},
+	} {
+		dir := project(t, map[string]string{"go.mod": "module example.test/fixture\n" + tc.directive + "\n"})
+		profile, err := Scan(t.Context(), dir, DefaultOptions())
+		if tc.valid && (err != nil || profile.Coverage.Status != "complete") ||
+			!tc.valid && (err == nil || profile.Coverage.Status != "incomplete") {
+			t.Errorf("%q: valid=%t, scan returned %v, coverage %s", tc.directive, tc.valid, err, profile.Coverage.Status)
+		}
+	}
+}
+
 func TestScanAcceptsGoVersionAndToolchainForms(t *testing.T) {
 	for _, directive := range []string{
 		"go 1.26rc1\ntoolchain go1.26rc1-custom\n",

@@ -2,6 +2,7 @@
 package updater
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -456,28 +457,43 @@ func (p *Plan) add(name string, old, new []byte) {
 		before = safeio.Digest(old)
 	}
 	p.Inputs[name] = before
-	if string(old) == string(new) {
+	if bytes.Equal(old, new) {
 		return
 	}
-	oldLines, newLines := len(strings.Split(strings.TrimSuffix(string(old), "\n"), "\n")), len(strings.Split(strings.TrimSuffix(string(new), "\n"), "\n"))
-	oldStart, newStart := 1, 1
-	if len(old) == 0 {
-		oldLines, oldStart = 0, 0
+	var diff strings.Builder
+	oldPath := "a/" + name
+	if old == nil {
+		oldPath = "/dev/null"
 	}
-	if len(new) == 0 {
-		newLines, newStart = 0, 0
+	oldStart, oldLines := diffRange(old)
+	newStart, newLines := diffRange(new)
+	fmt.Fprintf(&diff, "--- %s\n+++ b/%s\n@@ -%d,%d +%d,%d @@\n", oldPath, name, oldStart, oldLines, newStart, newLines)
+	writeDiffLines(&diff, '-', old)
+	writeDiffLines(&diff, '+', new)
+	p.Changes = append(p.Changes, Change{name, before, safeio.Digest(new), string(new), diff.String()})
+}
+
+func diffRange(content []byte) (start, count int) {
+	if len(content) == 0 {
+		return 0, 0
 	}
-	diff := fmt.Sprintf("--- a/%s\n+++ b/%s\n@@ -%d,%d +%d,%d @@\n", name, name, oldStart, oldLines, newStart, newLines)
-	for _, line := range strings.Split(strings.TrimSuffix(string(old), "\n"), "\n") {
-		if old != nil {
-			diff += "-" + line + "\n"
+	count = bytes.Count(content, []byte{'\n'})
+	if content[len(content)-1] != '\n' {
+		count++
+	}
+	return 1, count
+}
+
+func writeDiffLines(diff *strings.Builder, prefix byte, content []byte) {
+	for line := range bytes.Lines(content) {
+		diff.WriteByte(prefix)
+		diff.Write(line)
+		if line[len(line)-1] != '\n' {
+			diff.WriteString("\n\\ No newline at end of file\n")
 		}
 	}
-	for _, line := range strings.Split(strings.TrimSuffix(string(new), "\n"), "\n") {
-		diff += "+" + line + "\n"
-	}
-	p.Changes = append(p.Changes, Change{name, before, safeio.Digest(new), string(new), diff})
 }
+
 func planDigest(p Plan) string {
 	p.Fingerprint = ""
 	p.Changes = append([]Change{}, p.Changes...)

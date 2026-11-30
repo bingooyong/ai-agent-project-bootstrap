@@ -13,7 +13,7 @@ import (
 )
 
 var requirementName = regexp.MustCompile(`^([A-Za-z0-9][A-Za-z0-9_.-]*)(.*)$`)
-var tableName = regexp.MustCompile(`^[A-Za-z0-9_.-]+$`)
+var tableName = regexp.MustCompile(`^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$`)
 
 // pyProject deliberately handles only explicit PEP 621/build-system and Poetry
 // declarations. It is not a generic TOML parser or dependency resolver. Dynamic
@@ -29,15 +29,24 @@ func (s *scan) pyProject(name string) error {
 	seenTables := map[string]bool{}
 	for lines.Scan() {
 		lineNo++
-		line := stripComment(strings.TrimSpace(lines.Text()))
+		line, multiline := declarationLine(lines.Text())
+		if multiline {
+			return errors.New("multiline TOML strings require review")
+		}
 		if line == "" {
 			continue
 		}
 		if strings.HasPrefix(line, "[") {
-			if !strings.HasSuffix(line, "]") || strings.HasPrefix(line, "[[") {
+			if strings.HasPrefix(line, "[[") {
+				if !strings.HasSuffix(line, "]]") || !tableName.MatchString(strings.TrimSpace(line[2:len(line)-2])) {
+					return errors.New("invalid or unsupported TOML table array")
+				}
 				s.profile.UnknownItems = append(s.profile.UnknownItems, name+": unsupported TOML table construct")
 				table = ""
 				continue
+			}
+			if !strings.HasSuffix(line, "]") {
+				return errors.New("unterminated TOML table")
 			}
 			table = strings.TrimSpace(line[1 : len(line)-1])
 			if !tableName.MatchString(table) {
@@ -78,12 +87,28 @@ func (s *scan) pyProject(name string) error {
 		}
 		isRequirements := table == "project" && key == "dependencies" || table == "build-system" && key == "requires" || table == "project.optional-dependencies"
 		if isRequirements {
-			for !arrayClosed(value) {
-				if !strings.HasPrefix(value, "[") || !lines.Scan() {
-					return errors.New("invalid TOML dependency array")
+			if !strings.HasPrefix(value, "[") {
+				return errors.New("invalid TOML dependency array")
+			}
+			if !strings.HasSuffix(value, "]") {
+				var joined strings.Builder
+				joined.WriteString(value)
+				for {
+					if !lines.Scan() {
+						return errors.New("incomplete TOML dependency array")
+					}
+					lineNo++
+					next, multiline := declarationLine(lines.Text())
+					if multiline {
+						return errors.New("multiline TOML strings require review")
+					}
+					joined.WriteByte(' ')
+					joined.WriteString(next)
+					if strings.HasSuffix(next, "]") {
+						break
+					}
 				}
-				lineNo++
-				value += " " + stripComment(strings.TrimSpace(lines.Text()))
+				value = joined.String()
 			}
 			deps, err := tomlStrings(value)
 			if err != nil {
@@ -135,7 +160,7 @@ func (s *scan) requirements(name string) error {
 	lines, lineNo, found := bufio.NewScanner(bytes.NewReader(data)), 0, false
 	for lines.Scan() {
 		lineNo++
-		line := stripComment(strings.TrimSpace(lines.Text()))
+		line, _ := declarationLine(lines.Text())
 		if line == "" {
 			continue
 		}
@@ -172,7 +197,10 @@ func pythonRequirement(line string) (string, bool) {
 	return m[1], true
 }
 
-func stripComment(line string) string {
+// declarationLine strips comments outside quoted strings. A TOML multiline
+// opener would change the meaning of subsequent lines, so report it to the
+// TOML reader before it can interpret string content as declarations.
+func declarationLine(line string) (text string, multiline bool) {
 	quote, escaped := byte(0), false
 	for i := 0; i < len(line); i++ {
 		c := line[i]
@@ -187,12 +215,15 @@ func stripComment(line string) string {
 		if c == quote {
 			quote = 0
 		} else if quote == 0 && (c == '\'' || c == '"') {
+			if i+2 < len(line) && line[i+1] == c && line[i+2] == c {
+				multiline = true
+			}
 			quote = c
 		} else if quote == 0 && c == '#' {
-			return strings.TrimSpace(line[:i])
+			return strings.TrimSpace(line[:i]), multiline
 		}
 	}
-	return strings.TrimSpace(line)
+	return strings.TrimSpace(line), multiline
 }
 
 func tomlString(value string) (string, error) {

@@ -208,7 +208,7 @@ func CheckWithConfig(ctx context.Context, root, version, selection string) (repo
 	}
 	stored, e := r.Read(".ombp/profile.json", 4<<20)
 	var old model.Profile
-	if e != nil || safeio.Digest(stored) != lock.ProfileSHA256 || strictio.Decode(stored, &old) != nil || old.SchemaVersion != "1.0" {
+	if e != nil || safeio.Digest(stored) != lock.ProfileSHA256 || strictio.Decode(stored, &old) != nil || !old.ValidStoredSnapshot() {
 		add("PROFILE_INVALID", "High", ".ombp/profile.json", "", "Stored profile is missing, modified or incompatible", "Source evidence is not the locked snapshot", "Preserve the file and review recovery or regeneration", true)
 	} else {
 		commandFindings := commandSourceFindings(old, p)

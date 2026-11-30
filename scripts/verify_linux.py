@@ -15,7 +15,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/05-testing/evidence"
-PACKAGES = ("safeio", "updater", "governance", "cli")
+PACKAGES = ("safeio", "updater", "governance", "cli", "scanner", "strictio")
 CASE_MARKER = "@@ombp-case@@ "
 FLOW = r"""
 set -eu

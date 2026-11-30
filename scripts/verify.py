@@ -90,6 +90,11 @@ try:
         go_manifest.write_bytes(original_go)
         before = sorted(str(p.relative_to(project)) for p in project.rglob("*"))
         cli("init-dry-run", "init", "--dry-run", "--print-diff")
+        patch = run("diff-text", [str(binary), "diff", str(project)])
+        assert "--- /dev/null\n+++ b/AGENTS.md\n@@" in patch
+        review = temp / "preview.patch"
+        review.write_text(patch)
+        run("diff-check-applicable", ["git", "apply", "--check", str(review)], cwd=project)
         assert sorted(str(p.relative_to(project)) for p in project.rglob("*")) == before
         plan = temp / "plan.json"
         cli("init-plan", "init", "--plan-out", str(plan))

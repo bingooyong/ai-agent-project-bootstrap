@@ -1,0 +1,124 @@
+{
+  "status": "PASS",
+  "host": "macOS-27.3-arm64-arm-64bit-Mach-O",
+  "image_id": "sha256:3f4d6b32e26703c6082839234f43769d5046b3ac7c910033911d1e71d8cd630a",
+  "build_environment": {
+    "GOPROXY": "off",
+    "GOSUMDB": "off",
+    "GOTOOLCHAIN": "local",
+    "GOWORK": "off",
+    "GOFLAGS": "",
+    "CGO_ENABLED": "0",
+    "GOOS": "linux",
+    "GOARCH": "arm64"
+  },
+  "scope": "Linux arm64 runtime in isolated Docker guest, CGO and race instrumentation disabled",
+  "results": [
+    {
+      "name": "docker-context",
+      "status": "PASS",
+      "log": "docker-context.json"
+    },
+    {
+      "name": "docker-endpoint",
+      "status": "PASS",
+      "log": "docker-endpoint.json"
+    },
+    {
+      "name": "docker-server",
+      "status": "PASS",
+      "log": "docker-server.json"
+    },
+    {
+      "name": "image",
+      "status": "PASS",
+      "log": "image.json"
+    },
+    {
+      "name": "go-version",
+      "status": "PASS",
+      "log": "go-version.json"
+    },
+    {
+      "name": "build-ombp",
+      "status": "PASS",
+      "log": "build-ombp.json"
+    },
+    {
+      "name": "build-test-safeio",
+      "status": "PASS",
+      "log": "build-test-safeio.json"
+    },
+    {
+      "name": "build-test-updater",
+      "status": "PASS",
+      "log": "build-test-updater.json"
+    },
+    {
+      "name": "build-test-governance",
+      "status": "PASS",
+      "log": "build-test-governance.json"
+    },
+    {
+      "name": "build-test-cli",
+      "status": "PASS",
+      "log": "build-test-cli.json"
+    },
+    {
+      "name": "build-test-scanner",
+      "status": "PASS",
+      "log": "build-test-scanner.json"
+    },
+    {
+      "name": "build-test-strictio",
+      "status": "PASS",
+      "log": "build-test-strictio.json"
+    },
+    {
+      "name": "cli-linux-arm64",
+      "status": "PASS",
+      "log": "cli-linux-arm64.json"
+    },
+    {
+      "name": "test-safeio-linux-arm64",
+      "status": "PASS",
+      "log": "test-safeio-linux-arm64.json"
+    },
+    {
+      "name": "test-updater-linux-arm64",
+      "status": "PASS",
+      "log": "test-updater-linux-arm64.json"
+    },
+    {
+      "name": "test-governance-linux-arm64",
+      "status": "PASS",
+      "log": "test-governance-linux-arm64.json"
+    },
+    {
+      "name": "test-cli-linux-arm64",
+      "status": "PASS",
+      "log": "test-cli-linux-arm64.json"
+    },
+    {
+      "name": "test-scanner-linux-arm64",
+      "status": "PASS",
+      "log": "test-scanner-linux-arm64.json"
+    },
+    {
+      "name": "test-strictio-linux-arm64",
+      "status": "PASS",
+      "log": "test-strictio-linux-arm64.json"
+    }
+  ],
+  "artifact_sha256": {
+    "cli.test": "f491d35acf97c7da3500ca07309fba7593a060627c5a3cc5e6728fad47dd7418",
+    "flow.sh": "75719644a6f138cfb91fc4b2b0c2b9dffdf6c6610fe5ad675b5665a862e2aab0",
+    "governance.test": "990def206dedc6002ae45b9df794337059052627737589cf659aa5d135d203ce",
+    "ombp": "3e659e4bf33f68f7f70f66c54c1d7ef5d901dd5534162323e40b4326f85fa018",
+    "safeio.test": "1210bc724dc6701e920de6c513b6bc5670ecdb513741e5c1efc6522e41c54050",
+    "scanner.test": "7ea7eca7e730ee6889582e222a219d1f706dc21c54b0be41dc5a43da84875dc5",
+    "strictio.test": "9da32fb8289431ad21e00d7e8c957843db8a479337a6c3ed525eac238ab42aff",
+    "updater.test": "71497d9b4467c0118f9f6fc4c9292d2835c24e42b9c0cccfc93743455c4f0e20"
+  },
+  "source_stable": true
+}

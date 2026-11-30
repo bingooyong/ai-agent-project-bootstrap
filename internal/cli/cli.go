@@ -208,7 +208,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 			return &commandError{2, "stored project profile is unavailable"}
 		}
 		var p model.Profile
-		if strictio.Decode(b, &p) != nil || p.SchemaVersion != "1.0" || p.Coverage.Status != "complete" {
+		if strictio.Decode(b, &p) != nil || !p.ValidStoredSnapshot() {
 			return &commandError{2, "stored profile has an invalid or unsupported schema"}
 		}
 		return emit(cmd, p, nil, 0, false)

@@ -68,6 +68,10 @@ func TestProfileRejectsIncompleteStoredProfiles(t *testing.T) {
 			body: `{"schema_version":"1.0","facts":[],"commands":[],"modules":[],"agent_configs":[],"unknown_items":[],"inputs":{},"coverage":{"files_visited":0,"bytes_read":0,"excluded":[],"counters_omitted":true}}`,
 		},
 		{
+			name: "fabricated-execution",
+			body: `{"schema_version":"1.0","facts":[],"commands":[{"name":"test","argv":["go","test"],"cwd":".","status":"candidate","execution_status":"PASS","evidence":[]}],"modules":[],"agent_configs":[],"unknown_items":[],"inputs":{},"coverage":{"status":"complete","files_visited":0,"bytes_read":0,"excluded":[]}}`,
+		},
+		{
 			name: "incomplete-coverage",
 			body: `{"schema_version":"1.0","facts":[],"commands":[],"modules":[],"agent_configs":[],"unknown_items":[],"inputs":{},"coverage":{"status":"incomplete","files_visited":0,"bytes_read":0,"excluded":[],"counters_omitted":true}}`,
 		},

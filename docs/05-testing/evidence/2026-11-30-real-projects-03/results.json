@@ -1,0 +1,207 @@
+{
+  "status": "PASS",
+  "environment": {
+    "GOPROXY": "off",
+    "GOSUMDB": "off",
+    "GOTOOLCHAIN": "local",
+    "GOWORK": "off"
+  },
+  "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+  "go_version": "go version go1.27.3 darwin/arm64",
+  "started_at": "2026-11-30T10:04:20.014543+00:00",
+  "source_before": "6a6174d669bccc91a3c72a363c6baccd2887b73e4ac52299a9a36bb26047d73f",
+  "samples": [
+    {
+      "package": "spf13/pflag v1.0.10",
+      "tree": "github.com/spf13/pflag@v1.0.10",
+      "manifest": "go.mod",
+      "manifest_sha256": "16c6dfc0eb58eb3c9113ce197d460c6725c647e4688ac26d31c8ed69f1ebbc68",
+      "command": [
+        "ombp",
+        "scan",
+        "/Users/bingooyong/go/pkg/mod/github.com/spf13/pflag@v1.0.10",
+        "--format",
+        "json"
+      ],
+      "expected": [
+        "go.mod:language/go#module"
+      ],
+      "observed": [
+        "go.mod:language/go#module"
+      ],
+      "matched": 1,
+      "missing": [],
+      "extra": [],
+      "bad_source_or_status": [],
+      "cli_exit": 0,
+      "all_commands_not_run": true,
+      "coverage": {
+        "status": "complete",
+        "files_visited": 91,
+        "bytes_read": 12178,
+        "excluded": []
+      },
+      "unknown_items": [],
+      "findings": [],
+      "inputs": {
+        ".github/workflows/ci.yaml": "316212ff7190d9c73f9b9b93a729b47f5fc7415557a3c252fca2f1b2d8172629",
+        "README.md": "c9f6929bd963d906a1e5208288bf65dea26657ec25f47ac23cad101e54d178ce",
+        "go.mod": "16c6dfc0eb58eb3c9113ce197d460c6725c647e4688ac26d31c8ed69f1ebbc68"
+      },
+      "stderr": "",
+      "pass": true
+    },
+    {
+      "package": "nodejs/gyp-next 0.21.1",
+      "tree": "npm/node_modules/node-gyp/gyp",
+      "manifest": "pyproject.toml",
+      "manifest_sha256": "cba46c0ef4d1f15691b7c20e187c9e4c4dab29f037f5b5bfe5414153849a694c",
+      "command": [
+        "ombp",
+        "scan",
+        "/opt/homebrew/lib/node_modules/npm/node_modules/node-gyp/gyp",
+        "--format",
+        "json"
+      ],
+      "expected": [
+        "pyproject.toml:language/python#project/build-system",
+        "pyproject.toml:test_tool/pytest#project.optional-dependencies.dev:line:31"
+      ],
+      "observed": [
+        "pyproject.toml:language/python#project/build-system",
+        "pyproject.toml:test_tool/pytest#project.optional-dependencies.dev:line:31"
+      ],
+      "matched": 2,
+      "missing": [],
+      "extra": [],
+      "bad_source_or_status": [],
+      "cli_exit": 0,
+      "all_commands_not_run": true,
+      "coverage": {
+        "status": "complete",
+        "files_visited": 88,
+        "bytes_read": 4031,
+        "excluded": [
+          "pylib/gyp/__pycache__",
+          "pylib/gyp/generator/__pycache__",
+          "pylib/packaging/__pycache__"
+        ]
+      },
+      "unknown_items": [
+        "pyproject.toml: TOML syntax outside supported static subset requires review",
+        "pyproject.toml: unsupported TOML key requires review"
+      ],
+      "findings": [],
+      "inputs": {
+        "docs/README.md": "ec1ccc502553d20884ff1b32561509089c40ce019dec5ec2a4ff65b7c2f115d5",
+        "pyproject.toml": "cba46c0ef4d1f15691b7c20e187c9e4c4dab29f037f5b5bfe5414153849a694c"
+      },
+      "stderr": "",
+      "pass": true
+    },
+    {
+      "package": "mermaid-js/mermaid-cli 11.15.0",
+      "tree": "@mermaid-js/mermaid-cli",
+      "manifest": "package.json",
+      "manifest_sha256": "a8b7fb3e80ca9ee44c85202963664dbdc34f7e85874bd69e2f2b5851bd7794ed",
+      "command": [
+        "ombp",
+        "scan",
+        "/opt/homebrew/lib/node_modules/@mermaid-js/mermaid-cli",
+        "--format",
+        "json"
+      ],
+      "expected": [
+        "package.json:language/javascript#/",
+        "package.json:language/typescript#/devDependencies/typescript",
+        "package.json:test_tool/jest#/devDependencies/jest"
+      ],
+      "observed": [
+        "package.json:language/javascript#/",
+        "package.json:language/typescript#/devDependencies/typescript",
+        "package.json:test_tool/jest#/devDependencies/jest"
+      ],
+      "matched": 3,
+      "missing": [],
+      "extra": [],
+      "bad_source_or_status": [],
+      "cli_exit": 0,
+      "all_commands_not_run": true,
+      "coverage": {
+        "status": "complete",
+        "files_visited": 21,
+        "bytes_read": 9140,
+        "excluded": [
+          "dist",
+          "node_modules"
+        ]
+      },
+      "unknown_items": [],
+      "findings": [],
+      "inputs": {
+        "README.md": "29118d598afd3e65521ee6586caa385486521f24a959d58a68a09fcaa5898b6f",
+        "package.json": "a8b7fb3e80ca9ee44c85202963664dbdc34f7e85874bd69e2f2b5851bd7794ed"
+      },
+      "stderr": "",
+      "pass": true
+    },
+    {
+      "package": "dvajs/dva-cli 0.10.1 app template",
+      "tree": "dva-cli/boilerplates/app",
+      "manifest": "package.json",
+      "manifest_sha256": "b90b56aa347ec714a57b828ca70088b90206428d8f02bcd8e95dd4212244bd1b",
+      "command": [
+        "ombp",
+        "scan",
+        "/opt/homebrew/lib/node_modules/dva-cli/boilerplates/app",
+        "--format",
+        "json"
+      ],
+      "expected": [
+        "package.json:framework/react#/dependencies/react",
+        "package.json:framework/react#/dependencies/react-dom",
+        "package.json:language/javascript#/"
+      ],
+      "observed": [
+        "package.json:framework/react#/dependencies/react",
+        "package.json:framework/react#/dependencies/react-dom",
+        "package.json:language/javascript#/"
+      ],
+      "matched": 3,
+      "missing": [],
+      "extra": [],
+      "bad_source_or_status": [],
+      "cli_exit": 0,
+      "all_commands_not_run": true,
+      "coverage": {
+        "status": "complete",
+        "files_visited": 13,
+        "bytes_read": 640,
+        "excluded": []
+      },
+      "unknown_items": [],
+      "findings": [],
+      "inputs": {
+        "package.json": "b90b56aa347ec714a57b828ca70088b90206428d8f02bcd8e95dd4212244bd1b"
+      },
+      "stderr": "",
+      "pass": true
+    }
+  ],
+  "scope": "Exact language, framework, database and test-tool evidence occurrences in four selected local public distribution trees. Results apply only to these snapshots.",
+  "build": {
+    "command": [
+      "go",
+      "build",
+      "-trimpath",
+      "-o",
+      "/var/folders/sh/9mz02c2x52gcpgcyy3rrt6440000gn/T/tmpqfcjf38x/ombp",
+      "./cmd/ombp"
+    ],
+    "exit_code": 0,
+    "stderr": ""
+  },
+  "binary_sha256": "76fa3718a5880c702f146eb392f34d4aec709159e001c831936ad9853b22b12d",
+  "source_after": "6a6174d669bccc91a3c72a363c6baccd2887b73e4ac52299a9a36bb26047d73f",
+  "source_stable": true
+}

@@ -1,0 +1,17 @@
+{
+  "name": "race",
+  "command": [
+    "go",
+    "test",
+    "-race",
+    "-count=1",
+    "./..."
+  ],
+  "cwd": "/Users/bingooyong/Code/01Code/github.com/bingooyong/ai-agent-project-bootstrap",
+  "started_at": "2026-11-30T10:04:21.759137+00:00",
+  "exit_code": 0,
+  "expected_exit_code": 0,
+  "stdout": "?   \tgithub.com/bingooyong/oh-my-blueprint/cmd/ombp\t[no test files]\nok  \tgithub.com/bingooyong/oh-my-blueprint/internal/adapters\t1.393s\nok  \tgithub.com/bingooyong/oh-my-blueprint/internal/cli\t5.200s\nok  \tgithub.com/bingooyong/oh-my-blueprint/internal/governance\t8.111s\n?   \tgithub.com/bingooyong/oh-my-blueprint/internal/model\t[no test files]\nok  \tgithub.com/bingooyong/oh-my-blueprint/internal/renderer\t1.937s\nok  \tgithub.com/bingooyong/oh-my-blueprint/internal/rules\t5.059s\nok  \tgithub.com/bingooyong/oh-my-blueprint/internal/safeio\t2.146s\nok  \tgithub.com/bingooyong/oh-my-blueprint/internal/scanner\t1.609s\nok  \tgithub.com/bingooyong/oh-my-blueprint/internal/strictio\t1.541s\nok  \tgithub.com/bingooyong/oh-my-blueprint/internal/updater\t12.191s\nok  \tgithub.com/bingooyong/oh-my-blueprint/schemas\t1.728s\n",
+  "stderr": "",
+  "status": "PASS"
+}
