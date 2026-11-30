@@ -103,3 +103,37 @@ Extended `doctor` to report a pending transaction journal and writer mutex separ
 WP-02 now validates dependency version tokens in inline and block `require` directives. Regression cases cover malformed latest/leading-zero/short-suffix values plus abbreviated, prerelease, pseudo, build-metadata and incompatible versions. Go 1.27.3 `go mod edit -json` parity accepted the seven valid examples and rejected the five invalid examples offline. Full-tree race, vet, formatting, build and diff checks pass; evidence: `docs/05-testing/evidence/2026-11-21-gomod-require-version-01/results.json`.
 
 WP-02 and the WP-00–WP-14 goal remain PARTIAL. Module path syntax and path-major compatibility, broader Go/TOML coverage, real-project identification precision, Windows strict I/O and native platform acceptance remain open. Changes will be committed and pushed under the existing user request.
+
+
+## Session 10: Offline CLI delivery on main
+<!-- trellis-session: v=2 fp=5e03c60507fc42bc -->
+
+**Date**: 2026-11-30
+**Task**: Offline CLI delivery on main
+**Branch**: `feat/ombp-offline-core`
+
+### Summary
+
+Verified scan, preview, apply and CI check on macOS and Linux arm64. WP-02 and the master task remain in progress.
+
+### Main Changes
+
+- Scoped package evidence to each ecosystem, validated real distribution snapshots and delivered readable plan previews.
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `8fba38a` | feat: deliver verified offline scans and readable plan previews |
+
+### Testing
+
+- [OK] 53 macOS checks, 14 Linux CLI cases plus six package suites, 9/9 expected declaration occurrences in four pinned public trees.
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- Continue scanner coverage and the remaining platform and migration gates in the existing DAG.
