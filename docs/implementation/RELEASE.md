@@ -38,7 +38,7 @@ goreleaser release --clean --skip=publish
 (cd build/release && shasum -a 256 -c checksums.txt)
 ```
 
-The local release check covers workflow lint, GoReleaser configuration, six cross-compiled archives and checksums, and version output from the native binary. GitHub-hosted publication remains pending until the first authorized tag push.
+The hosted `v0.1.0` run passed on 2026-12-01 and published all six archives plus `checksums.txt`. Downloaded assets passed checksum verification, and the macOS arm64 binary reported version `0.1.0`. See the [run](https://github.com/bingooyong/ai-agent-project-bootstrap/actions/runs/46654371873) and [release](https://github.com/bingooyong/ai-agent-project-bootstrap/releases/tag/v0.1.0).
 
 ## Recover a failed release
 

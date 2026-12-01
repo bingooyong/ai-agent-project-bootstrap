@@ -15,7 +15,7 @@
 
 ## 2026-12-01 默认初始化与发布构建
 
-本机安装后的 `ombp init` 已在 macOS arm64 临时项目生成四个默认文件，重复执行保持文件摘要一致。Go 1.25.0 的全量 race 测试和 GoReleaser 六平台归档校验通过，GitHub 托管发布待首次授权标签推送。[验证记录](../05-testing/evidence/2026-12-01-github-go-release-ci-01/results.md)
+本机安装后的 `ombp init` 已在 macOS arm64 临时项目生成四个默认文件，重复执行保持文件摘要一致。Go 1.25.0 的全量 race 测试和 GoReleaser 六平台归档校验通过。`v0.1.0` 已由 GitHub Actions 正式发布，下载资产校验和通过。[验证记录](../05-testing/evidence/2026-12-01-github-go-release-ci-01/results.md)
 
 ## 2026-11-30 可运行版本
 
