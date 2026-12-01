@@ -20,9 +20,11 @@ make check
 
 Go module 为 `github.com/bingooyong/oh-my-blueprint`，最低版本设计为 Go 1.25，本轮本地工具链为 Go 1.27.3。当前严格项目读取在 macOS/Linux 实现；Windows 会明确拒绝，不因交叉编译成功宣称安全读取支持。
 
+本地安装可在源码仓库运行 `go install ./cmd/ombp`。版本标签、归档和校验方法见[发布说明](docs/implementation/RELEASE.md)。
+
 扫描只读取受限的声明文件，不执行项目脚本，不访问网络或模型，不读取凭证内容。返回的命令是静态声明/候选，执行状态为 `NOT_RUN`。未知或超预算结果不会升级为完整确认。Python/Go 的声明识别支持矩阵与后续缺口随实施报告维护。
 
-目前提供离线扫描、规则解析/渲染、初始化计划、受保护应用、静态 Check 和显式恢复切片。完整 MVP、Update/Audit、多 Agent、Skills、AI 和企业治理按 [Trellis 实施 DAG](docs/implementation/task-dag.json)继续推进。命令帮助只展示真实可用入口，未实现功能不提供成功占位。
+目前提供离线扫描、规则解析/渲染、项目初始化、受保护应用、静态 Check 和显式恢复切片。完整 MVP、Update/Audit、多 Agent、Skills、AI 和企业治理按 [Trellis 实施 DAG](docs/implementation/task-dag.json)继续推进。命令帮助只展示真实可用入口，未实现功能不提供成功占位。
 
 ## 新工程会生成什么
 
@@ -32,14 +34,22 @@ Go module 为 `github.com/bingooyong/oh-my-blueprint`，最低版本设计为 Go
 
 ## 初始化其他工程
 
+将 `ombp` 放到 PATH 后，在目标项目目录运行：
+
+```sh
+ombp init
+```
+
+默认生成 `AGENTS.md`、`.ombp/profile.json`、`.ombp/project.yaml` 和 `.ombp/lock.yaml`。也可以用 `ombp init /path/to/project` 指定目标目录。只有全部改动都是创建文件时才自动应用，更新已有文件需要审阅计划。
+
 ```sh
 # 预览不写文件，也不执行被扫描工程中的命令
-./build/ombp init /path/to/project --dry-run --print-diff
+ombp init /path/to/project --dry-run --print-diff
 
 # 显式保存计划到一个不存在的文件，审阅后再应用
-./build/ombp init /path/to/project --plan-out /tmp/ombp-reviewed-plan.json --format json
-./build/ombp init /path/to/project --apply --plan /tmp/ombp-reviewed-plan.json --format json
-./build/ombp check /path/to/project --ci --format json
+ombp init /path/to/project --plan-out /tmp/ombp-reviewed-plan.json --format json
+ombp init /path/to/project --apply --plan /tmp/ombp-reviewed-plan.json --format json
+ombp check /path/to/project --ci --format json
 ```
 
 已有手写 AGENTS.md、人工改过的受管区、override、生效版本变化、过期或伪造计划会被保护/阻断，当前不提供强制覆盖或自动接管。手工区逐字保留，并计入默认 32 KiB 累计指令预算。计划文件路径拒绝敏感目录和用户创建的父级符号链接；macOS 固定系统 `/var`、`/tmp`、`/etc` 别名单独正规化。

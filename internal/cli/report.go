@@ -19,6 +19,10 @@ import (
 	"github.com/bingooyong/oh-my-blueprint/internal/updater"
 )
 
+type initResult struct {
+	Created []string `json:"created"`
+}
+
 func validReportPath(name string) bool {
 	if safeio.ValidatePath(name) != nil || name == "." || safeio.Sensitive(name) {
 		return false
@@ -154,12 +158,27 @@ func writeReport(w io.Writer, format string, r Report) error {
 	if _, err := fmt.Fprintf(w, "%s: %s\n", r.Command, r.Result); err != nil {
 		return err
 	}
-	if plan, ok := r.Data.(updater.Plan); ok {
-		if err := writePlanPreview(w, plan); err != nil {
+	switch data := r.Data.(type) {
+	case updater.Plan:
+		if _, err := fmt.Fprintln(w, "Preview (project files unchanged):"); err != nil {
 			return err
 		}
-	} else if r.Data != nil {
-		body, err := json.MarshalIndent(r.Data, "", "  ")
+		if err := writePlanPreview(w, data); err != nil {
+			return err
+		}
+	case initResult:
+		if len(data.Created) == 0 {
+			_, err := fmt.Fprintln(w, "No file changes.")
+			return err
+		}
+		for _, name := range data.Created {
+			if _, err := fmt.Fprintf(w, "created  %s\n", displayText(name, false)); err != nil {
+				return err
+			}
+		}
+	case nil:
+	default:
+		body, err := json.MarshalIndent(data, "", "  ")
 		if err != nil {
 			return err
 		}

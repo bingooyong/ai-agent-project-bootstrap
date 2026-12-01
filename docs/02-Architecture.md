@@ -17,8 +17,8 @@ flowchart TD
     Profile --> Resolve
     Resolve --> Adapter[Adapter 与确定性渲染]
     Adapter --> Plan[Plan 与 Diff]
-    Plan -->|默认| Preview[stdout 预览]
-    Plan -->|显式 apply 与校验| Tx[文件事务]
+    Plan -->|预览命令或选项| Preview[stdout 预览]
+    Plan -->|初始化仅创建新文件或显式 apply| Tx[校验与文件事务]
     Tx --> Check[静态 Check]
     Check --> Report[报告与恢复信息]
     AI[可选 AI 建议，后续] -.非可信候选.-> Resolve

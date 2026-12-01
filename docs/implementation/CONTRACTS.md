@@ -34,7 +34,7 @@ Tests run without real secrets, production connections, user global skills, or w
 
 ## Integrated preview and write protocol (2026-11-21)
 
-CLI `init` and `diff` consume updater.Build. Explicit `init --apply --plan` rereads a no-follow bounded plan, verifies its root against the requested project and recomputes the plan before mutation. `--dry-run` cannot persist plan/report output; CI cannot apply. `--scan` is a redundant static intent flag, `--agent codex` currently the only implemented target. JSON command execution status refers to project script execution, which remains NOT_RUN even when local configuration files are applied.
+CLI `init` and `diff` consume updater.Build. Default `init` auto-applies an in-memory plan only when every change creates a file. A plan with zero changes returns without writing. Updates use explicit `init --apply --plan`, which reads a bounded no-follow plan. Both write modes verify the target root and recompute the plan before mutation. `--dry-run` cannot persist plan or report output. CI cannot apply. `--scan` is an explicit static intent flag and Codex is the supported target. JSON command execution status refers to project scripts and remains NOT_RUN even when local configuration files are applied.
 
 Recovery is a separate explicit local operation, never an automatic Check side effect. It must preserve live writers and unknown ownership, reconcile all persisted intents by hashes, and preserve conflicting manual edits. State files are local transaction material, not arbitrary instructions supplied by a repository. Progress and limits of this implementation belong to acceptance evidence; the existence of command scaffolding does not satisfy all of WP-05 or MVP.
 

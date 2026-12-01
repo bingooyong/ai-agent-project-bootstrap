@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | MVP | `version`、`doctor [path]` | 版本及工程配置健康诊断：路径权限、已有 Agent 配置、规则/lock 兼容性、未完成事务；不安装、不联网、不执行项目命令 |
 | MVP | `scan [path]`、`profile [path]` | 静态扫描和画像；profile 默认读取已存画像，无画像时报配置问题 |
-| MVP | `init [path]` | 扫描、解析、预览；显式 apply 才写项目 |
+| MVP | `init [path]` | 扫描并生成缺失的项目文件。需要更新已有文件时先审阅计划，再显式应用 |
 | MVP | `check [path]` | 只读静态检查、输出 findings |
 | MVP | `rules list/show/validate` | 查看内置/项目规则及结构化验证，不改规则源 |
 | MVP | `diff [path]` | 生成候选与当前文件差异；不修改文件，不自动应用 |
@@ -25,7 +25,7 @@
 
 统一使用 `ombp <verb>` 或 `ombp <resource> <verb>`。面向用户的资源名采用 `agents`，内部实现仍称 Adapter；早期设计中的 `adapters` 命令在发布前替换，无需保留尚未发布的兼容别名。
 
-`ombp init` 本来就包含静态扫描；`--scan` 为显式扫描意图标记，行为与默认一致，不触发命令执行。`--agent codex` 选择目标适配器，MVP 只接受 codex，其他值明确报不支持。初始化默认 preview，以上参数均不授权写入。
+`ombp init` 包含静态扫描。`--scan` 显式标记扫描意图，行为与默认一致。`--agent codex` 选择目标适配器，MVP 支持 Codex。
 
 `rules audit/update` 复用顶层 audit/update 的规则子集，不更新 Skills 或其他资源。`agents sync` 与顶层 `sync` 使用同一 Agent 配置同步流程；`skills sync` 独立对齐项目锁定清单。各命令只在相应阶段开放，所有写入都遵循 preview/plan/apply；网络下载须另有明确授权。
 
@@ -51,10 +51,13 @@ CLI 不将仓库文本当作 Shell 参数执行。参数错误不写目标工程
 
 ## 3. 预览、计划与应用
 
-`init`、后续 `update/sync` 缺省 preview。preview 可以显式保存计划，但不写工程规则；`--dry-run` 则禁止任何持久化输出。所有可写命令沿用同一行为。
+`init` 默认在当前目录构建计划，并在所有改动都是新建文件时通过同一事务应用。存在更新时，必须审阅保存的计划。未指定 `--apply` 时，`--dry-run`、`--print-diff`、`--plan-out`、`--ci` 或 `--output` 会进入预览。`--dry-run` 禁止任何持久化输出。后续 `update/sync` 默认预览。
 
 ```sh
-# 未来产品命令示例：只预览，不写文件
+# 使用默认参数初始化当前目录
+ombp init
+
+# 只预览
 ombp scan . --format json
 ombp init . --dry-run --print-diff
 ombp init --scan --agent codex --dry-run

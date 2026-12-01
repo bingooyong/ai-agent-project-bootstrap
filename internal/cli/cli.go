@@ -127,7 +127,8 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		mode := "static"
 		applying, _ := cmd.Flags().GetBool("apply")
 		planOut, _ := cmd.Flags().GetString("plan-out")
-		if applying || planOut != "" || outputPath != "" {
+		initialized, _ := data.(initResult)
+		if applying || len(initialized.Created) != 0 || planOut != "" || outputPath != "" {
 			mode = "local-write"
 		}
 		r := Report{SchemaVersion: "1.0", Command: cmd.CommandPath(), Mode: mode, OperationStatus: status,
@@ -361,13 +362,12 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-// The updater is kept outside Cobra's hooks. Flags only choose a reviewed local
-// operation; none grants shell, network, production or global-config access.
+// Keep planning and writes in the updater, outside Cobra's hooks.
 func addPlanCommands(root *cobra.Command, ctx context.Context, ci *bool, emit func(*cobra.Command, any, []finding, int, bool) error, checkReportOutput func() error) {
 	for _, verb := range []string{"init", "diff"} {
 		var dryRun, printDiff, apply, scan bool
 		var planOut, planIn, agent string
-		cmd := &cobra.Command{Use: verb + " [path]", Short: "Preview a bound plan; explicitly apply reviewed local changes", Args: cobra.MaximumNArgs(1)}
+		cmd := &cobra.Command{Use: verb + " [path]", Short: "Preview planned changes", Args: cobra.MaximumNArgs(1)}
 		cmd.RunE = func(cmd *cobra.Command, a []string) error {
 			if agent != "codex" {
 				return &commandError{2, "only the codex adapter is currently implemented"}
@@ -405,6 +405,24 @@ func addPlanCommands(root *cobra.Command, ctx context.Context, ci *bool, emit fu
 				}
 				return &commandError{updater.ExitCode(err), "plan blocked by project configuration, source or output protection; run doctor/check for diagnostics"}
 			}
+			if verb == "init" && !dryRun && !printDiff && !*ci && planOut == "" && !cmd.Flags().Changed("output") {
+				created := make([]string, 0, len(p.Changes))
+				for _, change := range p.Changes {
+					if change.BeforeSHA256 != "" {
+						return &commandError{4, "existing files need updates; save a plan with --plan-out, then use --apply --plan after review"}
+					}
+					created = append(created, change.Path)
+				}
+				if len(created) > 0 {
+					if err := updater.ValidateTarget(target(a), p); err != nil {
+						return &commandError{4, "project root changed during initialization; retry from the intended project"}
+					}
+					if err := updater.Apply(ctx, p, Version); err != nil {
+						return &commandError{4, "initialization failed; inspect changes and recovery journal before retrying"}
+					}
+				}
+				return emit(cmd, initResult{Created: created}, nil, 0, false)
+			}
 			if planOut != "" {
 				if err := checkReportOutput(); err != nil {
 					return err
@@ -423,11 +441,13 @@ func addPlanCommands(root *cobra.Command, ctx context.Context, ci *bool, emit fu
 			return emit(cmd, p, nil, 0, false)
 		}
 		cmd.Flags().BoolVar(&dryRun, "dry-run", false, "preview without persistent output")
-		cmd.Flags().BoolVar(&printDiff, "print-diff", false, "include planned file diffs")
+		cmd.Flags().BoolVar(&printDiff, "print-diff", false, "preview planned file diffs")
 		cmd.Flags().StringVar(&planOut, "plan-out", "", "explicitly create a new plan file")
 		cmd.Flags().StringVar(&agent, "agent", "codex", "target Agent adapter")
 		cmd.Flags().BoolVar(&scan, "scan", false, "explicit static scan (already the default)")
-		if verb != "diff" {
+		if verb == "init" {
+			cmd.Short = "Initialize the project, creating missing files"
+			cmd.Long = "Create project files using the default configuration in the current directory or the supplied path. Use --dry-run to preview. Changes to existing files require a reviewed plan."
 			cmd.Flags().BoolVar(&apply, "apply", false, "apply the verified --plan")
 			cmd.Flags().StringVar(&planIn, "plan", "", "path to reviewed plan")
 		}

@@ -1,17 +1,21 @@
 # 当前实施与验收状态
 
-更新于 2026-11-30。完整目标仍为使用 Trellis 规划并实现 OMBP 的 WP-00～WP-14。离线核心已进入实际命令和平台验收，项目状态仍为 **PARTIAL**。
+更新于 2026-12-01。完整目标为使用 Trellis 规划并实现 OMBP 的 WP-00～WP-14。离线核心已进入实际命令和平台验收，项目状态为 **PARTIAL**。
 
 ## 当前可运行范围
 
 - `version`、`scan`、`profile`、`doctor`、`rules list/show/validate`。
-- `init` / `diff` 的默认预览、严格 Dry Run、保存计划、计划绑定与显式应用。
+- `init` 一键创建缺失文件，`diff` 预览，以及严格 Dry Run、保存计划、计划绑定与显式应用。
 - `check` 的当前静态检查、可定位的命令来源和本地指令链接 findings，以及 CI 退出码。
 - 根内自定义配置和显式报告写入。计划绑定配置来源与原始字节，Dry Run 拒绝写计划和报告。
 - `recover` 的日志恢复、孤立写入锁清理及各自的只读预览。
 - P2/P3 自定义规则的显式替代记录，规则验证、计划、锁和 Check 使用同一解析结果。
 
 生成包括项目配置、稳定证据画像、规则锁、根和实际模块的 Codex 指令。读取/写入以 macOS/Linux 的 no-follow 目录句柄实现；Windows 严格 I/O 仍显式拒绝。交叉编译成功不等于 Windows、Linux 或 Agent 原生运行验收。
+
+## 2026-12-01 默认初始化与发布构建
+
+本机安装后的 `ombp init` 已在 macOS arm64 临时项目生成四个默认文件，重复执行保持文件摘要一致。Go 1.25.0 的全量 race 测试和 GoReleaser 六平台归档校验通过，GitHub 托管发布待首次授权标签推送。[验证记录](../05-testing/evidence/2026-12-01-github-go-release-ci-01/results.md)
 
 ## 2026-11-30 可运行版本
 
