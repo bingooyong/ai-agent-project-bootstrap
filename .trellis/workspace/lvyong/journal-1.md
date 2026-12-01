@@ -137,3 +137,40 @@ Verified scan, preview, apply and CI check on macOS and Linux arm64. WP-02 and t
 ### Next Steps
 
 - Continue scanner coverage and the remaining platform and migration gates in the existing DAG.
+
+
+## Session 11: GitHub Go Release and Default Init
+<!-- trellis-session: v=2 fp=4bdd9c165390f38c -->
+
+**Date**: 2026-12-01
+**Task**: GitHub Go Release and Default Init
+**Branch**: `main`
+
+### Summary
+
+Added one-command create-only project initialization and a verified GitHub Go release workflow.
+
+### Main Changes
+
+- Bare ombp init now creates missing files transactionally and stays idempotent; existing-file updates require a reviewed plan.
+- Added GoReleaser v2.13.0 GitHub Actions release assets for six OS and architecture targets with SHA-256 checksums.
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `ee56ca0` | feat: add GitHub releases and default project init |
+| `e80b745` | chore(task): archive 12-01-github-go-release-ci |
+
+### Testing
+
+- [OK] Go 1.25.0 make check passed, including full race tests, vet, format, schemas, and task links.
+- [OK] Actionlint, goreleaser check, and isolated six-archive release builds passed.
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- Push commits to origin/main; a hosted GitHub Release remains pending a version tag push.

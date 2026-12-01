@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 10
-- **Last Active**: 2026-11-30
+- **Total Sessions**: 11
+- **Last Active**: 2026-12-01
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~139 | Active |
+| `journal-1.md` | ~176 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 11 | 2026-12-01 | GitHub Go Release and Default Init | `ee56ca0`, `e80b745` | `main` |
 | 10 | 2026-11-30 | Offline CLI delivery on main | `8fba38a` | `feat/ombp-offline-core` |
 | 9 | 2026-11-21 | Go require version validation | - | `feat/ombp-offline-core` |
 | 8 | 2026-11-21 | Go module directive syntax | - | `feat/ombp-offline-core` |
