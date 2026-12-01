@@ -1,5 +1,14 @@
 # Oh My Blueprint · OMBP
 
+[![Go CI and release](https://github.com/bingooyong/ai-agent-project-bootstrap/actions/workflows/ci-release.yml/badge.svg)](https://github.com/bingooyong/ai-agent-project-bootstrap/actions/workflows/ci-release.yml)
+[![Release](https://img.shields.io/github/v/release/bingooyong/ai-agent-project-bootstrap)](https://github.com/bingooyong/ai-agent-project-bootstrap/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/bingooyong/ai-agent-project-bootstrap)](LICENSE)
+[![Go version](https://img.shields.io/github/go-mod/go-version/bingooyong/ai-agent-project-bootstrap)](go.mod)
+[![Stars](https://img.shields.io/github/stars/bingooyong/ai-agent-project-bootstrap)](https://github.com/bingooyong/ai-agent-project-bootstrap/stargazers)
+[![Forks](https://img.shields.io/github/forks/bingooyong/ai-agent-project-bootstrap)](https://github.com/bingooyong/ai-agent-project-bootstrap/network/members)
+[![Issues](https://img.shields.io/github/issues/bingooyong/ai-agent-project-bootstrap)](https://github.com/bingooyong/ai-agent-project-bootstrap/issues)
+[![Last commit](https://img.shields.io/github/last-commit/bingooyong/ai-agent-project-bootstrap)](https://github.com/bingooyong/ai-agent-project-bootstrap/commits/main)
+
 **Agent Engineering Blueprint — One Blueprint. Every Agent.**
 
 本地优先的 AI Agent 工程初始化与规则治理工具。根据工程文件生成可追溯画像，匹配版本化工程规则，逐步交付配置生成、持续维护、多 Agent 适配与 Skills 管理。
